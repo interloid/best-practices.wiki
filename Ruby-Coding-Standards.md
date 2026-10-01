@@ -250,21 +250,18 @@ Good
 
 ---
 
-## 6. Use Single Quotes
+## 6. Be Consistent With String Quotes
 
-Unless interpolation is required.
+Both `'single'` and `"double"` quotes are valid Ruby. What matters is picking one style for plain strings and using it everywhere, enforced by RuboCop's `Style/StringLiterals`.
 
-Good
-
-```ruby
-'Hello'
-```
-
-Need interpolation
+**House style for this guide: use double quotes.** The examples throughout both wiki pages use double quotes, so we standardize on them — this also means you never have to switch quote characters when you later add interpolation.
 
 ```ruby
-"Hello #{name}"
+name     = "John"
+greeting = "Hello #{name}"
 ```
+
+If your project's RuboCop config prefers single quotes for non-interpolated strings instead, follow that. The rule is *consistency*, not a specific character.
 
 ---
 
@@ -1363,4 +1360,1007 @@ Before creating a pull request, verify:
 * ✅ `private` and `protected` sections are clearly separated.
 * ✅ RuboCop passes with no offenses.
 * ✅ Tests are added or updated.
+
+---
+
+# Ruby Language Idioms & Features
+
+The rules above cover formatting. This section covers idiomatic Ruby — writing code the way experienced Rubyists expect to read it.
+
+## 34. Percent Literals for Word and Symbol Arrays
+
+Use `%w` for arrays of strings and `%i` for arrays of symbols.
+
+✅ Good
+
+```ruby
+COLORS  = %w[red green blue]
+FIELDS  = %i[name email phone]
+```
+
+❌ Verbose
+
+```ruby
+COLORS = ["red", "green", "blue"]
+FIELDS = [:name, :email, :phone]
+```
+
+---
+
+## 35. Number Formatting with Underscores
+
+Make large numbers readable.
+
+```ruby
+MAX_UPLOAD_SIZE = 10_000_000
+ONE_MILLION     = 1_000_000
+```
+
+---
+
+## 36. Heredocs for Multi-line Strings
+
+Use squiggly heredocs (`<<~`) so indentation is stripped.
+
+```ruby
+message = <<~TEXT
+  Hello #{name},
+
+  Your order has shipped.
+TEXT
+```
+
+The `<<~` form removes leading indentation, keeping the source readable.
+
+---
+
+## 37. Ternary Operator for Simple Conditions
+
+Use a ternary only for short, simple expressions.
+
+✅ Good
+
+```ruby
+status = active? ? "on" : "off"
+```
+
+❌ Avoid for complex logic
+
+```ruby
+result = a > b ? (c > d ? x : y) : z
+```
+
+Nested ternaries are hard to read — use `if`/`else` or `case`.
+
+---
+
+## 38. `case`/`when` for Multiple Conditions
+
+Prefer `case` over long `if/elsif` chains.
+
+```ruby
+case status
+when "active"     then activate
+when "suspended"  then suspend
+when "deleted"    then purge
+else
+  raise ArgumentError, "Unknown status: #{status}"
+end
+```
+
+`case` uses the case-equality operator (`===`), so it also works with ranges and classes:
+
+```ruby
+case age
+when 0..12   then "child"
+when 13..19  then "teen"
+else              "adult"
+end
+```
+
+---
+
+## 39. Pattern Matching (Ruby 3.0+)
+
+Use `case/in` to destructure and match structured data.
+
+```ruby
+case response
+in { status: 200, body: }
+  handle_success(body)
+in { status: 404 }
+  handle_not_found
+in { status: 400..499 => code }
+  handle_client_error(code)
+end
+```
+
+Pattern matching is powerful for parsing APIs, JSON, and nested hashes/arrays.
+
+---
+
+## 40. Memoization
+
+Cache the result of an expensive computation with `||=`.
+
+```ruby
+def total
+  @total ||= line_items.sum(&:price)
+end
+```
+
+For methods that can legitimately return `nil` or `false`, use the defined-check form:
+
+```ruby
+def config
+  return @config if defined?(@config)
+
+  @config = load_config
+end
+```
+
+---
+
+## 41. Safe Hash Access with `fetch` and `dig`
+
+Use `fetch` to require a key (fails loudly) or supply a default.
+
+```ruby
+timeout = options.fetch(:timeout)        # raises KeyError if missing
+timeout = options.fetch(:timeout, 30)    # default of 30
+```
+
+Use `dig` to safely reach into nested structures.
+
+```ruby
+city = params.dig(:user, :address, :city)
+```
+
+---
+
+## 42. Coercion Helpers: `Array()`, `Integer()`, `Float()`
+
+Normalize input safely.
+
+```ruby
+Array(nil)        # => []
+Array("a")        # => ["a"]
+Array([1, 2])     # => [1, 2]
+
+Integer("42")     # => 42 (raises on invalid input, unlike "abc".to_i => 0)
+```
+
+`Integer()` and `Float()` raise on bad input, which is usually safer than `to_i`/`to_f`.
+
+---
+
+## 43. Multiple Assignment and Destructuring
+
+```ruby
+first, last = full_name.split
+
+a, b = b, a        # swap without a temp variable
+
+status, *rest = %w[ok extra1 extra2]
+```
+
+---
+
+## 44. Splat and Double Splat Arguments
+
+```ruby
+def log(*messages)          # collects positional args into an array
+  messages.each { |m| puts m }
+end
+
+def configure(**options)    # collects keyword args into a hash
+  @options = options
+end
+```
+
+---
+
+## 45. Blocks, Procs, and Lambdas
+
+Prefer blocks for iteration. Use lambdas when you need a reusable, strict callable.
+
+```ruby
+double = ->(x) { x * 2 }
+double.call(5)   # => 10
+double.(5)       # => 10
+```
+
+Key difference: lambdas check argument count and `return` only exits the lambda; procs are lenient and `return` exits the enclosing method.
+
+Write block-accepting methods with `yield`:
+
+```ruby
+def with_logging
+  log("start")
+  result = yield
+  log("done")
+  result
+end
+```
+
+Guard with `block_given?`:
+
+```ruby
+def each_item
+  return enum_for(:each_item) unless block_given?
+
+  items.each { |item| yield item }
+end
+```
+
+---
+
+## 46. Prefer Expressive Enumerable Methods
+
+Reach for the method that names your intent.
+
+```ruby
+users.each_with_object([]) { |u, acc| acc << u.name }   # build a collection
+totals.reduce(0) { |sum, n| sum + n }                   # or totals.sum
+users.group_by(&:role)                                  # partition by key
+users.partition(&:active?)                              # => [active, inactive]
+users.filter_map { |u| u.email if u.active? }           # map + compact (Ruby 2.7+)
+users.tally                                             # count occurrences
+users.each_slice(100)                                   # batch processing
+users.min_by(&:age)
+users.sum(&:salary)
+```
+
+Avoid manual index loops when an Enumerable method expresses the intent.
+
+---
+
+## 47. `then` / `yield_self` for Pipelines
+
+Use `then` to chain transformations readably.
+
+```ruby
+User.find(id)
+    .then { |user| Serializer.new(user) }
+    .then(&:to_json)
+```
+
+---
+
+## 48. Struct and `Data` for Simple Value Objects
+
+Use `Struct` for small mutable value groupings, or `Data.define` (Ruby 3.2+) for immutable value objects.
+
+```ruby
+Point = Data.define(:x, :y) do
+  def distance_to(other)
+    Math.sqrt((x - other.x)**2 + (y - other.y)**2)
+  end
+end
+
+origin = Point.new(x: 0, y: 0)
+```
+
+`Data` objects are immutable and come with `==`, `hash`, and a helpful `inspect`.
+
+---
+
+## 49. Mix In `Comparable` and `Enumerable`
+
+Implement one method and gain a whole interface.
+
+```ruby
+class Version
+  include Comparable
+
+  attr_reader :number
+
+  def initialize(number)
+    @number = number
+  end
+
+  def <=>(other)
+    number <=> other.number
+  end
+end
+```
+
+Defining `<=>` gives you `<`, `>`, `==`, `between?`, `clamp`, and sorting for free.
+
+---
+
+# Method & Argument Design
+
+## 50. Keyword Arguments for Clarity
+
+Prefer keyword arguments when a method takes several parameters, especially booleans.
+
+```ruby
+def create_user(name:, admin: false, notify: true)
+end
+
+create_user(name: "John", admin: true)
+```
+
+Avoid boolean positional arguments — `create_user("John", true, false)` is unreadable at the call site.
+
+---
+
+## 51. Default Argument Values
+
+```ruby
+def paginate(page: 1, per_page: 25)
+end
+```
+
+Keep defaults simple; avoid defaults that depend on other arguments in surprising ways.
+
+---
+
+## 52. Return Early, Return Consistently
+
+A method should have a predictable return type. Avoid returning a hash in one branch and `nil` in another when callers expect a consistent shape.
+
+---
+
+# Immutability
+
+## 53. Freeze Mutable Constants
+
+Prevent accidental mutation of shared constants.
+
+```ruby
+DEFAULT_HEADERS = {
+  "Content-Type" => "application/json"
+}.freeze
+
+ROLES = %w[admin editor viewer].freeze
+```
+
+Note: `freeze` is shallow — nested objects must be frozen individually if needed.
+
+---
+
+# Exception Handling (Advanced)
+
+## 54. Define Domain-Specific Exceptions
+
+Create a small hierarchy so callers can rescue meaningfully.
+
+```ruby
+module Payments
+  class Error < StandardError; end
+  class DeclinedError < Error; end
+  class TimeoutError < Error; end
+end
+```
+
+Always inherit from `StandardError`, not `Exception`.
+
+---
+
+## 55. Raise with Context
+
+```ruby
+raise Payments::DeclinedError, "Card declined for order #{order.id}"
+```
+
+Provide a message that helps whoever reads the logs.
+
+---
+
+## 56. Use `ensure` for Cleanup
+
+```ruby
+def with_connection
+  conn = pool.checkout
+  yield conn
+ensure
+  pool.checkin(conn) if conn
+end
+```
+
+`ensure` runs whether or not an exception was raised.
+
+---
+
+## 57. `retry` for Transient Failures
+
+Retry cautiously, with a bounded count.
+
+```ruby
+def fetch_with_retry
+  attempts = 0
+
+  begin
+    attempts += 1
+    external_api.fetch
+  rescue Net::OpenTimeout
+    retry if attempts < MAX_RETRY_COUNT
+
+    raise
+  end
+end
+```
+
+Never retry unconditionally — it can create infinite loops.
+
+---
+
+## 58. Prefer `rescue` in Method Body Over `begin`
+
+For a whole-method rescue, you can omit `begin`:
+
+```ruby
+def process
+  do_work
+rescue ExternalApi::Error => e
+  Rails.logger.error(e.message)
+end
+```
+
+---
+
+# Metaprogramming
+
+## 59. Use Metaprogramming Sparingly
+
+Metaprogramming (`define_method`, `method_missing`, `send`) is powerful but can make code hard to follow, debug, and search.
+
+Acceptable use:
+
+```ruby
+%i[draft published archived].each do |state|
+  define_method("#{state}?") do
+    status == state.to_s
+  end
+end
+```
+
+If you implement `method_missing`, always implement `respond_to_missing?` too.
+
+Avoid `send` to bypass private methods and never pass user input to `send`/`public_send` (a security risk).
+
+---
+
+# Object-Oriented Design
+
+## 60. Use `attr_reader` / `attr_writer` / `attr_accessor`
+
+```ruby
+class User
+  attr_reader :id            # read-only
+  attr_accessor :name        # read + write
+
+  def initialize(id, name)
+    @id   = id
+    @name = name
+  end
+end
+```
+
+Prefer `attr_reader` and expose writers only when mutation is genuinely needed.
+
+---
+
+## 61. `private` vs `protected`
+
+- `private`: cannot be called with an explicit receiver (internal helpers).
+- `protected`: can be called on another instance of the same class (useful for comparisons).
+
+```ruby
+class Account
+  def >(other)
+    balance > other.balance
+  end
+
+  protected
+
+  def balance
+    @balance
+  end
+end
+```
+
+---
+
+## 62. Follow SOLID Principles
+
+- **S — Single Responsibility:** a class should have one reason to change.
+- **O — Open/Closed:** open for extension, closed for modification.
+- **L — Liskov Substitution:** subclasses must be usable wherever the parent is.
+- **I — Interface Segregation:** prefer small, focused interfaces (in Ruby, small modules/duck types).
+- **D — Dependency Inversion:** depend on abstractions; inject collaborators rather than hard-coding them.
+
+```ruby
+# Dependency injection makes the mailer swappable and testable.
+class Notifier
+  def initialize(mailer: EmailMailer)
+    @mailer = mailer
+  end
+
+  def notify(user)
+    @mailer.deliver(user)
+  end
+end
+```
+
+---
+
+## 63. Favor Composition Over Inheritance
+
+Deep inheritance hierarchies are rigid. Prefer composing objects and mixing in small modules.
+
+---
+
+## 64. Program to Duck Types
+
+Depend on the messages an object responds to, not its class.
+
+```ruby
+def render(document)
+  document.to_pdf   # anything that responds to to_pdf works
+end
+```
+
+---
+
+# Where Does This Logic Belong? (Ruby)
+
+Before the code smells, it helps to have a mental map of the tools Ruby gives you for *organizing* logic. Most smells below are really "this code is in the wrong container" — so knowing the containers first makes the fixes obvious.
+
+Ask what the code *is*, and the right home follows:
+
+| If the code is... | Put it in a... | See |
+|---|---|---|
+| A single unit of behavior | **Method** | §9, §50 |
+| A group of related behaviors + state | **Class** | §60 |
+| Behavior shared by unrelated classes | **Module (mixin)** | §27, §63 |
+| A domain concept defined only by its values (money, coordinates, a date range) | **Value object** (`Data.define` / `Struct`) | §48, §71 |
+| A comparison or ordering rule | **`Comparable` via `<=>`** | §49 |
+| A one-off, passable piece of behavior | **Lambda / block** | §45 |
+| A multi-step operation that isn't really "one object's" job | **Service object (PORO)** | §60, §62 |
+
+The guiding principle is **Single Responsibility** (§62): each container should have one reason to change. When a method, class, or object starts having several reasons to change, that is the smell — and the fix is almost always to *move some of that responsibility into one of the containers above*.
+
+> Note: In a Rails app, this Ruby-level map sits underneath the Rails "where does code belong?" guide (controllers → services → models → views → helpers). See the **Rails Development Standards** page, section 3.2, for how these containers map onto Rails layers.
+
+---
+
+# Code Smells
+
+Code smells are surface indicators of deeper design problems. They are not bugs, but they signal that code will be hard to change. Tools like **RubyCritic**, **Reek**, and **Flog** help detect them.
+
+Each smell below follows the same shape: **what it looks like → why it hurts → where the code should go instead.** The "fix" always means moving logic into one of the containers from the guide above.
+
+## 65. Long Method
+
+A method doing too much — you have to read all of it to understand any of it.
+
+**Where it goes:** extract each logical step into its own small, well-named method (§9). The long method becomes a readable summary that reads like a table of contents.
+
+```ruby
+# Smell — one method, many jobs
+def check_out
+  validate_cart
+  # ...20 lines of tax math...
+  # ...15 lines of payment...
+  # ...10 lines of email...
+end
+
+# Better — each step named; the outline is obvious
+def check_out
+  validate_cart
+  charge(calculate_total)
+  send_receipt
+end
+```
+
+If the extracted steps start sharing a lot of state, that is a sign they want to become their own **class** (§60) or **service object** (§62).
+
+## 66. Large Class / God Object
+
+A class with too many responsibilities and instance variables — it knows about everything and changes for every reason (see Divergent Change, §73).
+
+**Where it goes:** split the responsibilities into focused collaborators. A `User` that handles authentication, billing, *and* reporting should delegate each concern to its own class (§60) or module (§27).
+
+```ruby
+# Smell — User does everything
+class User
+  def authenticate(password); end
+  def charge_card(amount);    end
+  def generate_report;        end
+end
+
+# Better — one responsibility each
+class User;          end
+class Authenticator; end
+class Billing;       end
+class UserReport;    end
+```
+
+## 67. Long Parameter List
+
+Many parameters make calls error-prone — callers can't remember the order, and booleans are unreadable at the call site.
+
+```ruby
+# Smell — what does `true, false` mean here?
+def create_report(start_date, end_date, format, currency, timezone, locale)
+end
+
+create_report(d1, d2, "pdf", "USD", "IST", "en")
+```
+
+**Where it goes:** first, use **keyword arguments** (§50) so every argument is named. Second, when several arguments always travel together (`start_date` + `end_date`), that is a **data clump** (§70) — bundle them into a **value object** (§48).
+
+```ruby
+DateRange = Data.define(:start_date, :end_date)
+
+def create_report(range:, format:, currency:)
+end
+
+create_report(range: DateRange.new(start_date: d1, end_date: d2),
+              format: "pdf", currency: "USD")
+```
+
+## 68. Duplicated Code
+
+The same logic in multiple places drifts out of sync over time.
+
+**Where it goes:** extract it once (DRY) into the smallest container that fits — a **method** if it's within one class, a **module** (§27) if shared across classes, or a **class/value object** if the duplication is really a missing concept.
+
+```ruby
+# Smell — same formatting repeated
+"$#{order.total.round(2)}"
+"$#{invoice.amount.round(2)}"
+
+# Better — one home for the rule
+module MoneyFormatting
+  def to_money(value)
+    "$#{value.round(2)}"
+  end
+end
+```
+
+## 69. Feature Envy
+
+A method more interested in another object's data than its own.
+
+```ruby
+# Smell — Order reaching deep into customer's internals
+class Order
+  def discount
+    customer.membership.tier.discount_rate * total
+  end
+end
+```
+
+**Where it goes:** the discount rate is *the customer's* knowledge, so move that behavior onto `Customer` (the object that owns the data). `Order` then just asks for it. This also fixes the message chain (§80).
+
+```ruby
+class Customer
+  def discount_rate
+    membership.tier.discount_rate
+  end
+end
+
+class Order
+  def discount
+    customer.discount_rate * total
+  end
+end
+```
+
+Rule of thumb: **put behavior next to the data it uses.**
+
+## 70. Data Clumps
+
+The same group of variables travels together everywhere (e.g. `start_date`, `end_date`, or `latitude`, `longitude`).
+
+**Where it goes:** bundle them into a **value object** (§48). This is the direct fix for the long parameter list in §67 — the clump *is* a hidden concept waiting to be named.
+
+```ruby
+# Smell — these two always appear together
+def duration(start_date, end_date); end
+def overlaps?(start_date, end_date); end
+
+# Better — the concept has a name and a home
+DateRange = Data.define(:start_date, :end_date) do
+  def duration
+    (end_date - start_date).to_i
+  end
+end
+```
+
+## 71. Primitive Obsession
+
+Using primitives (strings, integers, hashes) instead of small objects for domain concepts like money, email, or phone. The logic that belongs *with* that concept ends up scattered.
+
+**Where it goes:** introduce a **value object** (§48) that carries both the value and its rules.
+
+```ruby
+# Smell — email validation logic scattered wherever a string is used
+user.email.match?(/@/)
+
+# Better — the concept owns its own rules
+class EmailAddress
+  def initialize(value)
+    @value = value
+  end
+
+  def valid?
+    @value.match?(URI::MailTo::EMAIL_REGEXP)
+  end
+
+  def to_s
+    @value
+  end
+end
+```
+
+Storing money as a float is the most common example — see the Rails page (§33.3) for handling money as integers/`BigDecimal`.
+
+## 72. Shotgun Surgery
+
+One conceptual change forces small edits across many files — e.g. changing a tax rate means touching five classes.
+
+**Where it goes:** gather the scattered responsibility into a single home (a class or module, §60 / §27) so the change happens in one place.
+
+```ruby
+# Smell — tax logic duplicated across files
+order.total * 0.18
+invoice.amount * 0.18
+quote.subtotal * 0.18
+
+# Better — one place owns the rule
+class Tax
+  RATE = 0.18
+
+  def self.on(amount)
+    amount * RATE
+  end
+end
+```
+
+## 73. Divergent Change
+
+The opposite of shotgun surgery: one class changes for many unrelated reasons — a pricing change *and* a formatting change *and* a persistence change all edit the same class.
+
+**Where it goes:** split the class by responsibility (§62, Single Responsibility) so each reason to change lives in its own class.
+
+```ruby
+# Smell — Report changes for calculation AND rendering reasons
+class Report
+  def calculate; end
+  def to_pdf;    end
+  def to_csv;    end
+end
+
+# Better — separate the axes of change
+class ReportCalculation; end
+class ReportRenderer;    end
+```
+
+## 74. Case Statements on Type
+
+Repeated `case` on an object's type/role.
+
+**Where it goes:** give each type its own class and move the branch body into a method they all share (polymorphism). The `case` disappears.
+
+```ruby
+# Smell
+case animal.type
+when "dog" then "Woof"
+when "cat" then "Meow"
+end
+
+# Better — each class defines #sound
+animal.sound
+```
+
+## 75. Nil Checks Everywhere
+
+The same `nil?` / `&.` guard repeated throughout the code because an object might be absent.
+
+**Where it goes:** remove the absence instead of checking for it everywhere — use the **Null Object** pattern (an object that responds like the real one but does nothing), or guarantee a non-nil value at construction.
+
+```ruby
+# Smell — every caller must guard
+user.account&.plan&.name || "Free"
+
+# Better — a Null Object stands in for "no account"
+class NullAccount
+  def plan_name = "Free"
+end
+
+def account
+  super || NullAccount.new
+end
+
+user.account.plan_name
+```
+
+## 76. Comments Compensating for Bad Code
+
+If a comment is needed to explain *what* a block of code does, the code is asking for a better name.
+
+**Where it goes:** extract the block into a well-named method (§9, §20) so the name replaces the comment.
+
+```ruby
+# Smell
+# check if the user can access the report
+if user.active? && user.role == "admin" && user.confirmed?
+
+# Better — the name says it
+if user.can_access_reports?
+```
+
+Comments that explain *why* — a business reason or a workaround — are still valuable (§19). It is the *what* comments you want to turn into names.
+
+## 77. Dead Code
+
+Unused methods, variables, or commented-out blocks left "just in case".
+
+**Where it goes:** delete it. Version control is your history (§9 above, *Avoid Commented-Out Code*). Dead code misleads readers into thinking it matters and rots because nothing exercises it.
+
+```ruby
+# Smell
+# def legacy_export     # kept "just in case"
+#   ...
+# end
+
+# Better — gone. `git log` remembers it.
+```
+
+## 78. Speculative Generality
+
+Abstractions, configuration, or hooks added "for the future" that nothing actually uses — an unused parameter, a base class with one subclass, a strategy pattern with one strategy.
+
+**Where it goes:** remove it until a real second case appears (**YAGNI** — "You Aren't Gonna Need It"). Generalize when the second use case arrives, not before.
+
+```ruby
+# Smell — a factory and strategy for a single format
+class ExporterFactory
+  def self.build(format = :pdf)
+    PdfExporter.new
+  end
+end
+
+# Better — just the thing you need today
+PdfExporter.new
+```
+
+## 79. Temporary Field
+
+An instance variable that is only set and used in certain circumstances, sitting empty the rest of the time — a sign that a cluster of behavior wants its own object.
+
+**Where it goes:** extract a class that always has those fields populated — often a value object (§48) or a small collaborator.
+
+```ruby
+# Smell — @discount_code / @discount_rate only used during a sale
+class Order
+  def apply_sale(code, rate)
+    @discount_code = code
+    @discount_rate = rate
+  end
+end
+
+# Better — a Discount object exists only when there is one
+Discount = Data.define(:code, :rate)
+
+class Order
+  def apply(discount)
+    @discount = discount
+  end
+end
+```
+
+## 80. Message Chains (Law of Demeter)
+
+Long chains like `a.b.c.d` couple the caller to a deep internal structure — change any link and every caller breaks. This is often the visible symptom of feature envy (§69).
+
+**Where it goes:** give the nearest object a method that hides the chain (a delegating method), so callers talk only to their immediate neighbor ("only talk to your friends, not your friends' friends").
+
+```ruby
+# Smell — caller knows the whole path
+employee.department.manager.email
+
+# Better — Employee exposes what the caller actually needs
+class Employee
+  def manager_email
+    department.manager.email
+  end
+end
+
+employee.manager_email
+```
+
+In Rails, `delegate` generates this for you:
+
+```ruby
+class Employee < ApplicationRecord
+  belongs_to :department
+
+  delegate :name, to: :department, prefix: true   # employee.department_name
+end
+```
+
+---
+
+# Refactoring Discipline
+
+## 81. Refactor Under Test
+
+Only refactor code that has tests (or add them first). Refactoring should not change observable behavior — tests prove that.
+
+## 82. Small, Reversible Steps
+
+Extract method → rename → inline → move. Make one change at a time and keep the suite green.
+
+---
+
+# Tooling & Project Hygiene
+
+## 83. Pin the Ruby Version
+
+Commit a `.ruby-version` file so everyone and CI use the same interpreter.
+
+```text
+3.3.0
+```
+
+## 84. Bundler and `Gemfile.lock`
+
+Always commit `Gemfile.lock` for applications so dependency versions are reproducible. Use `bundle exec` to run project tools with the locked versions.
+
+## 85. Static Analysis
+
+In addition to RuboCop, consider:
+
+- **Reek** — detects code smells.
+- **Flog / Flay** — complexity and duplication metrics.
+- **Sorbet** or **RBS** — optional static typing for large codebases.
+
+## 86. Write Tests (RSpec or Minitest)
+
+Cover business logic with unit tests. Two common frameworks:
+
+```ruby
+# RSpec
+RSpec.describe SalaryCalculator do
+  it "subtracts deductions from gross pay" do
+    calculator = SalaryCalculator.new(employee)
+    expect(calculator.call).to eq(45_000)
+  end
+end
+```
+
+```ruby
+# Minitest
+class SalaryCalculatorTest < Minitest::Test
+  def test_subtracts_deductions
+    assert_equal 45_000, SalaryCalculator.new(employee).call
+  end
+end
+```
+
+Test behavior, not implementation. Keep tests fast, isolated, and readable.
+
+---
+
+# Extended Code Review Checklist
+
+In addition to the formatting checklist above, verify:
+
+* ✅ Methods and classes each have a single responsibility (no god objects).
+* ✅ No long parameter lists — value objects or keyword args used.
+* ✅ No primitive obsession for domain concepts (money, email, etc.).
+* ✅ No feature envy or Law-of-Demeter violations (long message chains).
+* ✅ Exceptions inherit from `StandardError` and are rescued specifically.
+* ✅ `ensure` used for cleanup; `retry` is bounded.
+* ✅ Constants that are collections are frozen.
+* ✅ Metaprogramming is justified and `respond_to_missing?` is paired with `method_missing`.
+* ✅ Idiomatic Enumerable methods used instead of manual loops.
+* ✅ No dead code or speculative generality.
+* ✅ Code is covered by tests that assert behavior.
 
