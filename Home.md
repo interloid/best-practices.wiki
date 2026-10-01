@@ -30,7 +30,7 @@ The goal is not rules for their own sake. Every guide should **explain the flow,
 
 | Guide | Status | Owner |
 |---|---|---|
-| [Git & GitHub Guidelines](Git-and-GitHub-Guidelines) | 📋 Planned | _Unassigned_ |
+| [Git & GitHub Guidelines](Git-and-GitHub-Guidelines) | ✅ Ready | Aravindhan |
 
 **Status legend:** ✅ Ready · 🚧 In progress · 📋 Planned
 
