@@ -1,35 +1,52 @@
-# Best Practices Wiki
+# Interloid Engineering — Best Practices
 
-A living reference of coding standards, conventions, and best practices for our projects.
+Our internal, living reference of coding standards and best practices. Each domain is **owned by a mentor** and used to onboard and train juniors and new joiners.
 
-## Contents
+The goal is not rules for their own sake. Every guide should **explain the flow, show where each kind of code belongs, and give ✅ good / ❌ bad examples** — so a fresher reading it cold understands *why*, not just *what*. The Ruby and Ruby on Rails guides are the reference for the depth and tone we want everywhere.
 
-### Ruby
+---
 
-- **[Ruby Coding Standards](Ruby-Coding-Standards)** — naming, formatting, language idioms, OO design, code smells, refactoring, and tooling for plain Ruby.
+## 📐 Frontend
 
-### Ruby on Rails
+| Guide | Status | Owner |
+|---|---|---|
+| [HTML Coding Standards](HTML-Coding-Standards) | 📋 Planned | _Unassigned_ |
+| [CSS Coding Standards](CSS-Coding-Standards) | 📋 Planned | _Unassigned_ |
+| [JavaScript Coding Standards](JavaScript-Coding-Standards) | 📋 Planned | _Unassigned_ |
+| [React Best Practices](React-Best-Practices) | 📋 Planned | _Unassigned_ |
+| [Next.js Best Practices](Next-js-Best-Practices) | 📋 Planned | _Unassigned_ |
 
-- **[Ruby on Rails Development Standards](Ruby_on_Rails_Development_Standards)** — Rails conventions, MVC responsibilities, ActiveRecord, security, performance, caching, testing, background jobs, and operations.
+## ⚙️ Backend
 
-## Start Here — "Where Does My Code Belong?"
+| Guide | Status | Owner |
+|---|---|---|
+| [Ruby Coding Standards](Ruby-Coding-Standards) | ✅ Ready | Aravindhan |
+| [Ruby on Rails Development Standards](Ruby_on_Rails_Development_Standards) | ✅ Ready | Aravindhan |
+| [Node.js Best Practices](Node-js-Best-Practices) | 📋 Planned | _Unassigned_ |
+| [NestJS Best Practices](NestJS-Best-Practices) | 📋 Planned | _Unassigned_ |
+| [Python Coding Standards](Python-Coding-Standards) | 📋 Planned | _Unassigned_ |
 
-New to the codebase? These two flow guides explain *where each kind of code should live* and tie all the individual rules together:
+## 🔧 Tooling & Workflow
 
-- **Ruby:** [Where Does This Logic Belong?](Ruby-Coding-Standards#where-does-this-logic-belong-ruby) — method vs class vs module vs value object vs service.
-- **Rails:** [Where Does This Code Belong? (The Golden Rule)](Ruby_on_Rails_Development_Standards#32-where-does-this-code-belong-the-golden-rule) — Controller → Service → Model → View → Helper/Presenter, with a decision table.
+| Guide | Status | Owner |
+|---|---|---|
+| [Git & GitHub Guidelines](Git-and-GitHub-Guidelines) | 📋 Planned | _Unassigned_ |
 
-Every "keep X out of Y" rule in the pages points back to these guides and shows *where the code should go instead*, with a corrected example.
+**Status legend:** ✅ Ready · 🚧 In progress · 📋 Planned
 
-## How to Use
+---
 
-- Start with the **Ruby Coding Standards** for language-level style and design.
-- Move to the **Rails Development Standards** for framework-specific practices.
-- When a rule says "don't put this here," follow its link to see **where it belongs** and the fixed example.
-- Each page ends with a **code review / pull request checklist** — use it before opening a PR.
+## How to Use This Wiki
 
-## Contributing
+- **New to the team?** Start with the guide for your stack. Each one begins with a *"Where does this code belong?"* flow guide and ends with a *code review / PR checklist*.
+- When a rule says "don't put this here," follow its link to see **where it belongs** and a corrected example.
+- Treat these as guidelines, not absolute laws — but when you deviate, have a reason.
 
-- Keep guidance practical and backed by a short rationale.
-- Prefer showing a ✅ good and ❌ bad example over prose.
-- When a rule has exceptions, say so — these are guidelines, not absolute laws.
+## For Mentors — Claim and Fill Your Domain
+
+This is the shared base setup. To contribute your domain:
+
+1. Read **[How to Contribute](How-to-Contribute)** — it defines the house style every guide should follow.
+2. Add your name to the **Owner** column above and set the status to 🚧.
+3. Fill in your guide's stub page using the template, keeping the house-style principles.
+4. Use the **[Ruby](Ruby-Coding-Standards)** and **[Ruby on Rails](Ruby_on_Rails_Development_Standards)** guides as the quality bar.
