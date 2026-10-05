@@ -66,12 +66,12 @@ Pull Request Checklist
 
 ## Guideline Levels
 
-| Level | Meaning |
-|---|---|
-| **MUST** | Required project standard |
-| **SHOULD** | Recommended practice |
-| **AVOID** | Pattern that should generally not be used |
-| **WHEN APPROPRIATE** | Use when the situation justifies it |
+| Level                | Meaning                                   |
+| -------------------- | ----------------------------------------- |
+| **MUST**             | Required project standard                 |
+| **SHOULD**           | Recommended practice                      |
+| **AVOID**            | Pattern that should generally not be used |
+| **WHEN APPROPRIATE** | Use when the situation justifies it       |
 
 ---
 
@@ -130,29 +130,33 @@ Slow work (emails, PDFs, external APIs, large imports) branches off into **Backg
 
 `<name>` is the module name, e.g. `employee`.
 
-| If the code... | It belongs in a... | Location | Section |
-|---|---|---|---|
-| Maps a URL to a handler | **Route** | `modules/<name>/<name>.routes.ts` | 4.1 |
-| Reads `req`, calls a service, sends `res` | **Controller** | `modules/<name>/<name>.controller.ts` | 4.2 |
-| Defines the shape of valid input (and its inferred type) | **Validation schema** | `modules/<name>/<name>.validator.ts` | 4.3 |
-| Is a business rule or multi-step workflow | **Service** | `modules/<name>/<name>.service.ts` | 4.4 |
-| Talks to the database | **Repository** | `modules/<name>/<name>.repository.ts` | 4.5 |
-| Decides which fields go into the JSON response | **Serializer** | `modules/<name>/<name>.serializer.ts` | 4.14 |
-| Is a TypeScript type used only by this module | **Types** | `modules/<name>/<name>.types.ts` | 3.1 |
-| Is a fixed set of values (statuses, types) | **Constants** | `modules/<name>/<name>.constants.ts` | 3.8 |
-| Is slow or can happen after the response | **Queue + worker** | `modules/<name>/<name>.queue.ts`, `<name>.worker.ts` | 4.10 |
-| Checks auth, validates, rate-limits — for many modules | **Shared middleware** | `common/middlewares/` | 4.3, 4.13 |
-| Builds the success response | **Response helper** | `common/utils/response.ts` | 4.14 |
-| Is a type shared by all modules (API response shapes) | **Shared types** | `common/types/` | 4.14 |
-| Represents a known failure (not found, conflict) | **Error class** | `common/errors/` | 4.8 |
-| Is a small, pure helper with no business meaning | **Utility** | `common/utils/` | 3.12 |
-| Reads environment variables | **Config module** | `config/` | 4.11 |
-| Parses a multipart file upload | **Upload middleware (Multer)** | `common/middlewares/upload.ts` | 4.16 |
-| Talks to cloud storage (upload, signed URL, delete) | **Storage service** | `common/storage/` | 4.16 |
+| If the code...                                           | It belongs in a...             | Location                                             | Section   |
+| -------------------------------------------------------- | ------------------------------ | ---------------------------------------------------- | --------- |
+| Maps a URL to a handler                                  | **Route**                      | `modules/<name>/<name>.routes.ts`                    | 4.1       |
+| Reads `req`, calls a service, sends `res`                | **Controller**                 | `modules/<name>/<name>.controller.ts`                | 4.2       |
+| Defines the shape of valid input (and its inferred type) | **Validation schema**          | `modules/<name>/<name>.validator.ts`                 | 4.3       |
+| Is a business rule or multi-step workflow                | **Service**                    | `modules/<name>/<name>.service.ts`                   | 4.4       |
+| Talks to the database                                    | **Repository**                 | `modules/<name>/<name>.repository.ts`                | 4.5       |
+| Decides which fields go into the JSON response           | **Serializer**                 | `modules/<name>/<name>.serializer.ts`                | 4.14      |
+| Is a TypeScript type used only by this module            | **Types**                      | `modules/<name>/<name>.types.ts`                     | 3.1       |
+| Is a fixed set of values (statuses, types)               | **Constants**                  | `modules/<name>/<name>.constants.ts`                 | 3.8       |
+| Is slow or can happen after the response                 | **Queue + worker**             | `modules/<name>/<name>.queue.ts`, `<name>.worker.ts` | 4.10      |
+| Checks auth, validates, rate-limits — for many modules   | **Shared middleware**          | `common/middlewares/`                                | 4.3, 4.13 |
+| Builds the success response                              | **Response helper**            | `common/utils/response.ts`                           | 4.14      |
+| Is a type shared by all modules (API response shapes)    | **Shared types**               | `common/types/`                                      | 4.14      |
+| Represents a known failure (not found, conflict)         | **Error class**                | `common/errors/`                                     | 4.8       |
+| Is a small, pure helper with no business meaning         | **Utility**                    | `common/utils/`                                      | 3.12      |
+| Reads environment variables                              | **Config module**              | `config/`                                            | 4.11      |
+| Parses a multipart file upload                           | **Upload middleware (Multer)** | `common/middlewares/upload.ts`                       | 4.16      |
+| Talks to cloud storage (upload, signed URL, delete)      | **Storage service**            | `common/storage/`                                    | 4.16      |
+| Signs and verifies JWTs                                  | **Token service**              | `modules/auth/token.service.ts`                      | 4.13      |
+| Limits how often a route can be called                   | **Rate limiter**               | `common/middlewares/rate-limit.ts`                   | 4.8       |
+| Documents a module's endpoints (OpenAPI / Swagger)       | **API docs**                   | `modules/<name>/<name>.docs.ts`                      | 4.17      |
+| Builds and serves the OpenAPI document                   | **Docs setup**                 | `docs/`                                              | 4.17      |
 
 ## 2.3 The Mental Test
 
-Before writing a line, ask: *"What is this line's job?"* and *"Which feature does it belong to?"*
+Before writing a line, ask: _"What is this line's job?"_ and _"Which feature does it belong to?"_
 
 - **"Decide something about the business"** → that module's service, never a controller or route.
 - **"Read or write the database"** → that module's repository.
@@ -208,6 +212,7 @@ src/
     │   ├── employee.constants.ts
     │   ├── employee.queue.ts
     │   ├── employee.worker.ts
+    │   ├── employee.docs.ts
     │   └── employee.service.test.ts
     ├── salary/
     ├── department/
@@ -215,7 +220,13 @@ src/
 tests/
 ├── factories/                   # Test data builders (Section 7.2)
 ├── helpers/
-└── integration/                 # API tests across modules (Section 7.3)
+├── integration/                 # API tests through the Express app (Section 7.5)
+├── e2e/                         # Full user journeys against the running system (Section 7.6)
+└── performance/                 # k6 load tests (Section 7.7)
+vitest.config.ts                 # Unit + integration tests
+vitest.e2e.config.ts             # E2E tests
+docker-compose.e2e.yml           # Full stack for E2E tests
+
 ```
 
 **MUST:** Keep `app.ts` (builds the app) separate from `server.ts` (starts listening). This lets tests import the app without opening a port (Section 7.3).
@@ -254,18 +265,18 @@ src/modules/employee/employee.validator.ts
 
 ```ts
 // src/modules/employee/index.ts
-export { default as employeeRoutes } from './employee.routes.js';
-export * as employeeService from './employee.service.js';
-export type { EmployeeResponse } from './employee.types.js';
+export { default as employeeRoutes } from "./employee.routes.js";
+export * as employeeService from "./employee.service.js";
+export type { EmployeeResponse } from "./employee.types.js";
 ```
 
 ```ts
 // src/app.ts
-import { employeeRoutes } from './modules/employee/index.js';
-import { salaryRoutes } from './modules/salary/index.js';
+import { employeeRoutes } from "./modules/employee/index.js";
+import { salaryRoutes } from "./modules/salary/index.js";
 
-app.use('/api/v1/employees', employeeRoutes);
-app.use('/api/v1/salaries', salaryRoutes);
+app.use("/api/v1/employees", employeeRoutes);
+app.use("/api/v1/salaries", salaryRoutes);
 ```
 
 ### Never Reach Into Another Module's Internals
@@ -274,7 +285,7 @@ app.use('/api/v1/salaries', salaryRoutes);
 
 ```ts
 // src/modules/employee/employee.service.ts
-import * as salaryRepository from '../salary/salary.repository.js';
+import * as salaryRepository from "../salary/salary.repository.js";
 
 await salaryRepository.create({ employeeId: employee.id });
 ```
@@ -287,7 +298,7 @@ Where does it go instead? Call the other module's **service** through its **publ
 
 ```ts
 // src/modules/employee/employee.service.ts
-import { salaryService } from '../salary/index.js';
+import { salaryService } from "../salary/index.js";
 
 await salaryService.createForEmployee(employee.id, tx);
 ```
@@ -352,9 +363,12 @@ Where does it go instead? Use `unknown` and **check** the value — usually with
 ✅ Good
 
 ```ts
-const webhookSchema = z.object({ data: z.object({ employee: z.object({ id: z.number() }) }) });
+const webhookSchema = z.object({
+  data: z.object({ employee: z.object({ id: z.number() }) }),
+});
 
-const parseWebhook = (payload: unknown): number => webhookSchema.parse(payload).data.employee.id;
+const parseWebhook = (payload: unknown): number =>
+  webhookSchema.parse(payload).data.employee.id;
 ```
 
 In `catch` blocks, the error is `unknown` — check it before using it:
@@ -364,7 +378,7 @@ try {
   await paymentClient.charge(order);
 } catch (err: unknown) {
   if (err instanceof PaymentTimeoutError) {
-    throw new ServiceUnavailableError('Payment provider is not responding');
+    throw new ServiceUnavailableError("Payment provider is not responding");
   }
 
   throw err;
@@ -400,12 +414,12 @@ interface CreateEmployeeInput {
 
 Where does it go instead? **Derive** types from their source of truth:
 
-| Type of data | Source of truth | How to get the type |
-|---|---|---|
-| Request input | Zod schema in `<name>.validator.ts` | `z.infer<typeof createEmployeeSchema>` |
-| Database records | Prisma schema | `import type { Employee } from '@prisma/client'` |
-| API response | Serializer return type in `<name>.types.ts` | `EmployeeResponse` interface |
-| Shared response envelope | `common/types/api-response.ts` | `SuccessResponse<T>`, `ErrorResponse` |
+| Type of data             | Source of truth                             | How to get the type                              |
+| ------------------------ | ------------------------------------------- | ------------------------------------------------ |
+| Request input            | Zod schema in `<name>.validator.ts`         | `z.infer<typeof createEmployeeSchema>`           |
+| Database records         | Prisma schema                               | `import type { Employee } from '@prisma/client'` |
+| API response             | Serializer return type in `<name>.types.ts` | `EmployeeResponse` interface                     |
+| Shared response envelope | `common/types/api-response.ts`              | `SuccessResponse<T>`, `ErrorResponse`            |
 
 ✅ Good
 
@@ -425,9 +439,9 @@ export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
 ```ts
 const employee = await employeeRepository.findById(id, orgId);
 
-return employee!.name;               // crashes if not found
+return employee!.name; // crashes if not found
 
-const input = req.body as CreateEmployeeInput;   // nothing actually checked it
+const input = req.body as CreateEmployeeInput; // nothing actually checked it
 ```
 
 ✅ Good — **prove** the type with a check or validation instead:
@@ -436,10 +450,10 @@ const input = req.body as CreateEmployeeInput;   // nothing actually checked it
 const employee = await employeeRepository.findById(id, orgId);
 
 if (!employee) {
-  throw new NotFoundError('Employee not found');
+  throw new NotFoundError("Employee not found");
 }
 
-return employee.name;                 // TypeScript now knows it's not null
+return employee.name; // TypeScript now knows it's not null
 ```
 
 Request bodies are proven by the `validate` middleware (Section 4.3). `as` is acceptable only in test data and in rare, commented cases.
@@ -457,12 +471,12 @@ The `authenticate` middleware adds `req.user`. Tell TypeScript about it once:
 
 ```ts
 // src/types/express.d.ts
-import type { AuthUser } from '../modules/auth/auth.types.js';
+import type { AuthUser } from "../modules/auth/auth.types.js";
 
 declare global {
   namespace Express {
     interface Request {
-      user: AuthUser;   // set by authenticate middleware on protected routes
+      user: AuthUser; // set by authenticate middleware on protected routes
     }
   }
 }
@@ -472,7 +486,7 @@ export {};
 
 ```ts
 // src/modules/auth/auth.types.ts
-export type UserRole = 'admin' | 'hr_manager' | 'employee';
+export type UserRole = "admin" | "hr_manager" | "employee";
 
 export interface AuthUser {
   id: number;
@@ -491,8 +505,8 @@ export interface AuthUser {
 
 ```ts
 const employee = {
-  name: 'Asha',
-  status: 'active',
+  name: "Asha",
+  status: "active",
 };
 ```
 
@@ -500,9 +514,9 @@ const employee = {
 
 ```ts
 const employee = {
-    name: "Asha",
-    status: "active"
-}
+  name: "Asha",
+  status: "active",
+};
 ```
 
 These are set in `.prettierrc` (Section 6.3), so Prettier fixes them for you on save.
@@ -542,13 +556,15 @@ for (const employee of employees) {
 ❌ Bad
 
 ```ts
-if (status == 0) { }   // '0' == 0 is true, '' == 0 is true
+if (status == 0) {
+} // '0' == 0 is true, '' == 0 is true
 ```
 
 ✅ Good
 
 ```ts
-if (status === 0) { }
+if (status === 0) {
+}
 ```
 
 Better still: let the validation schema convert and check types before the controller runs (Section 4.3).
@@ -557,22 +573,24 @@ Better still: let the validation schema convert and check types before the contr
 
 ## 3.5 Naming Conventions
 
-| Thing | Convention | Example |
-|---|---|---|
-| Variables, functions | `camelCase` | `employeeCount`, `createEmployee` |
-| Classes, error types | `PascalCase` | `NotFoundError`, `ConflictError` |
-| Interfaces, types | `PascalCase`, no `I` prefix | `EmployeeResponse`, `AuthUser` |
-| Constants | `UPPER_SNAKE_CASE` | `MAX_PAGE_SIZE` |
-| Module folders | singular `kebab-case` | `employee/`, `leave-request/` |
-| Files inside a module | `<module>.<layer>.ts` | `employee.controller.ts`, `leave-request.service.ts` |
-| Files in `common/` | `kebab-case` | `error-handler.ts`, `app-error.ts` |
-| Booleans | `is` / `has` / `can` prefix | `isActive`, `hasAccess`, `canEdit` |
-| Database columns (Prisma models) | `camelCase` in code | `joiningDate` |
+| Thing                            | Convention                                                          | Example                                                 |
+| -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Variables, functions             | `camelCase`                                                         | `employeeCount`, `createEmployee`                       |
+| Classes, error types             | `PascalCase`                                                        | `NotFoundError`, `ConflictError`                        |
+| Interfaces, types                | `PascalCase`, no `I` prefix                                         | `EmployeeResponse`, `AuthUser`                          |
+| Constants                        | `UPPER_SNAKE_CASE`                                                  | `MAX_PAGE_SIZE`                                         |
+| Module folders                   | singular `kebab-case`                                               | `employee/`, `leave-request/`                           |
+| Files inside a module            | `<module>.<layer>.ts`                                               | `employee.controller.ts`, `leave-request.service.ts`    |
+| Files in `common/`               | `kebab-case`                                                        | `error-handler.ts`, `app-error.ts`                      |
+| Booleans                         | `is` / `has` / `can` prefix                                         | `isActive`, `hasAccess`, `canEdit`                      |
+| Database columns (Prisma models) | `camelCase` in code                                                 | `joiningDate`                                           |
+| Test files                       | `<file>.test.ts` **or** `<file>.spec.ts` — one style per repository | `employee.service.test.ts` / `employee.service.spec.ts` |
 
 ✅ Good
 
 ```ts
-const activeEmployeeCount = await employeeRepository.countActive(organizationId);
+const activeEmployeeCount =
+  await employeeRepository.countActive(organizationId);
 const isEligible = employee.status === EMPLOYEE_STATUS.ACTIVE;
 ```
 
@@ -580,7 +598,7 @@ const isEligible = employee.status === EMPLOYEE_STATUS.ACTIVE;
 
 ```ts
 const aec = await employeeRepository.countActive(organizationId);
-const flag = employee.status === 'active';
+const flag = employee.status === "active";
 ```
 
 ---
@@ -600,7 +618,8 @@ const flag = employee.status === 'active';
 ❌ Bad
 
 ```ts
-if (retryCount > 3) { }
+if (retryCount > 3) {
+}
 ```
 
 Where does the value go instead? Into a **named constant** in the module that owns it (`<module>.constants.ts` or the top of the file), or in `config/` if it varies by environment (Section 4.11).
@@ -611,7 +630,8 @@ Where does the value go instead? Into a **named constant** in the module that ow
 // src/modules/payment/payment.service.ts
 const MAX_RETRY_COUNT = 3;
 
-if (retryCount > MAX_RETRY_COUNT) { }
+if (retryCount > MAX_RETRY_COUNT) {
+}
 ```
 
 ---
@@ -623,7 +643,8 @@ if (retryCount > MAX_RETRY_COUNT) { }
 ❌ Bad — the string `'active'` is typed by hand in 20 files.
 
 ```ts
-if (employee.status === 'actve') { }   // typo
+if (employee.status === "actve") {
+} // typo
 ```
 
 ✅ Good
@@ -631,16 +652,18 @@ if (employee.status === 'actve') { }   // typo
 ```ts
 // src/modules/employee/employee.constants.ts
 export const EMPLOYEE_STATUS = {
-  PRE_JOINING: 'pre_joining',
-  ACTIVE: 'active',
-  TERMINATED: 'terminated',
+  PRE_JOINING: "pre_joining",
+  ACTIVE: "active",
+  TERMINATED: "terminated",
 } as const;
 
-export type EmployeeStatus = (typeof EMPLOYEE_STATUS)[keyof typeof EMPLOYEE_STATUS];
+export type EmployeeStatus =
+  (typeof EMPLOYEE_STATUS)[keyof typeof EMPLOYEE_STATUS];
 ```
 
 ```ts
-if (employee.status === EMPLOYEE_STATUS.ACTIVE) { }
+if (employee.status === EMPLOYEE_STATUS.ACTIVE) {
+}
 ```
 
 If you use Prisma, prefer a Prisma `enum` in the schema — the database enforces it and Prisma generates the TypeScript type for you.
@@ -652,12 +675,18 @@ If you use Prisma, prefer a Prisma `enum` in the schema — the database enforce
 **SHOULD:** Separate logical steps inside a function with one blank line. Never use multiple consecutive blank lines.
 
 ```ts
-export const createEmployee = async (input: CreateEmployeeInput, currentUser: AuthUser): Promise<Employee> => {
+export const createEmployee = async (
+  input: CreateEmployeeInput,
+  currentUser: AuthUser,
+): Promise<Employee> => {
   await ensureEmailIsUnique(input.email, currentUser.organizationId);
 
-  const employee = await employeeRepository.create({ ...input, organizationId: currentUser.organizationId });
+  const employee = await employeeRepository.create({
+    ...input,
+    organizationId: currentUser.organizationId,
+  });
 
-  await welcomeEmailQueue.add('send', { employeeId: employee.id });
+  await welcomeEmailQueue.add("send", { employeeId: employee.id });
 
   return employee;
 };
@@ -671,7 +700,7 @@ If a function needs scrolling, it is doing too much — split it into smaller na
 
 ## 3.10 Comments
 
-Comments explain **why**, not **what**. Types already explain *what* a value is — don't repeat them in comments.
+Comments explain **why**, not **what**. Types already explain _what_ a value is — don't repeat them in comments.
 
 ❌ Bad
 
@@ -698,7 +727,7 @@ const attendanceStartDate = employee.joiningDate;
 
 ```ts
 // await sendSms(employee.phone);
-console.log('here', employee);
+console.log("here", employee);
 ```
 
 Where does it go instead? Old code lives in **Git history**. Diagnostic output goes through the **logger** (Section 4.9). ESLint's `no-console` rule (Section 6.2) catches leftovers.
@@ -719,7 +748,9 @@ Use `TODO` / `FIXME` only with a reason or ticket:
 
 ```ts
 // src/common/utils/helpers.ts
-export const processEmployee = async (employee: Employee) => { /* 200 lines of payroll rules */ };
+export const processEmployee = async (employee: Employee) => {
+  /* 200 lines of payroll rules */
+};
 ```
 
 Where does it go instead? Business logic belongs in the **service of the module that owns it** (Sections 2.5, 4.4). Avoid generic files like `helpers.ts`, `common.ts`, or `misc.ts` — they become dumping grounds.
@@ -736,21 +767,24 @@ Where does it go instead? Business logic belongs in the **service of the module 
 
 ```ts
 // src/modules/employee/employee.routes.ts
-import { Router } from 'express';
-import * as employeeController from './employee.controller.js';
-import { createEmployeeSchema, updateEmployeeSchema } from './employee.validator.js';
-import { authenticate } from '../../common/middlewares/authenticate.js';
-import { validate } from '../../common/middlewares/validate.js';
+import { Router } from "express";
+import * as employeeController from "./employee.controller.js";
+import {
+  createEmployeeSchema,
+  updateEmployeeSchema,
+} from "./employee.validator.js";
+import { authenticate } from "../../common/middlewares/authenticate.js";
+import { validate } from "../../common/middlewares/validate.js";
 
 const router = Router();
 
 router.use(authenticate);
 
-router.get('/', employeeController.list);
-router.get('/:id', employeeController.show);
-router.post('/', validate(createEmployeeSchema), employeeController.create);
-router.patch('/:id', validate(updateEmployeeSchema), employeeController.update);
-router.delete('/:id', employeeController.remove);
+router.get("/", employeeController.list);
+router.get("/:id", employeeController.show);
+router.post("/", validate(createEmployeeSchema), employeeController.create);
+router.patch("/:id", validate(updateEmployeeSchema), employeeController.update);
+router.delete("/:id", employeeController.remove);
 
 export default router;
 ```
@@ -781,17 +815,19 @@ A controller has exactly three jobs: **read the request → call one service fun
 export const create = async (req: Request, res: Response) => {
   const { name, email, salary } = req.body;
 
-  if (!email || !email.includes('@')) {
-    return res.status(400).json({ message: 'Invalid email' });
+  if (!email || !email.includes("@")) {
+    return res.status(400).json({ message: "Invalid email" });
   }
 
   const existing = await prisma.employee.findFirst({ where: { email } });
 
   if (existing) {
-    return res.status(409).json({ msg: 'Email exists' });
+    return res.status(409).json({ msg: "Email exists" });
   }
 
-  const employee = await prisma.employee.create({ data: { name, email, salary } });
+  const employee = await prisma.employee.create({
+    data: { name, email, salary },
+  });
   await prisma.salary.create({ data: { employeeId: employee.id } });
   await sendWelcomeEmail(employee.email);
 
@@ -803,27 +839,27 @@ Why it hurts: validation, business rules, database access, email sending, and re
 
 Where does each piece go instead? (see Section 2.2)
 
-| Piece | Destination |
-|---|---|
-| Email format check | `employee.validator.ts` + `validate` middleware (Section 4.3) |
-| "Email must be unique" rule + workflow | `employee.service.ts` (Section 4.4) |
-| `prisma.employee.*` calls | `employee.repository.ts` (Section 4.5) |
-| Creating the salary record | The salary module's service, via `salary/index.ts` (Section 2.5) |
-| Sending the email | `employee.queue.ts` + `employee.worker.ts` (Section 4.10) |
-| Choosing response fields | `employee.serializer.ts` (Section 4.14) |
-| Building the response body | `sendSuccess` helper (Section 4.14) |
-| 400 / 404 / 409 responses | Error class + error middleware (Section 4.8) |
+| Piece                                  | Destination                                                      |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| Email format check                     | `employee.validator.ts` + `validate` middleware (Section 4.3)    |
+| "Email must be unique" rule + workflow | `employee.service.ts` (Section 4.4)                              |
+| `prisma.employee.*` calls              | `employee.repository.ts` (Section 4.5)                           |
+| Creating the salary record             | The salary module's service, via `salary/index.ts` (Section 2.5) |
+| Sending the email                      | `employee.queue.ts` + `employee.worker.ts` (Section 4.10)        |
+| Choosing response fields               | `employee.serializer.ts` (Section 4.14)                          |
+| Building the response body             | `sendSuccess` helper (Section 4.14)                              |
+| 400 / 404 / 409 responses              | Error class + error middleware (Section 4.8)                     |
 
 ✅ Good — the controller after the move:
 
 ```ts
 // src/modules/employee/employee.controller.ts
-import type { Request, Response } from 'express';
-import { sendSuccess } from '../../common/utils/response.js';
-import { idParamSchema } from '../../common/validators/params.validator.js';
-import * as employeeService from './employee.service.js';
-import { toEmployeeResponse } from './employee.serializer.js';
-import type { CreateEmployeeInput } from './employee.validator.js';
+import type { Request, Response } from "express";
+import { sendSuccess } from "../../common/utils/response.js";
+import { idParamSchema } from "../../common/validators/params.validator.js";
+import * as employeeService from "./employee.service.js";
+import { toEmployeeResponse } from "./employee.serializer.js";
+import type { CreateEmployeeInput } from "./employee.validator.js";
 
 export const create = async (
   req: Request<object, unknown, CreateEmployeeInput>,
@@ -833,7 +869,7 @@ export const create = async (
 
   sendSuccess(res, {
     statusCode: 201,
-    message: 'Employee created successfully',
+    message: "Employee created successfully",
     data: toEmployeeResponse(employee),
   });
 };
@@ -844,7 +880,7 @@ export const show = async (req: Request, res: Response): Promise<void> => {
   const employee = await employeeService.getEmployee(id, req.user);
 
   sendSuccess(res, {
-    message: 'Employee fetched successfully',
+    message: "Employee fetched successfully",
     data: toEmployeeResponse(employee),
   });
 };
@@ -870,12 +906,16 @@ Where does it go instead? A **Zod schema** in the module's `<module>.validator.t
 
 ```ts
 // src/modules/employee/employee.validator.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 export const createEmployeeSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(100, 'Name must be at most 100 characters'),
-  email: z.string().trim().toLowerCase().email('Invalid email address'),
-  departmentId: z.coerce.number().int().positive('Department is required'),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(100, "Name must be at most 100 characters"),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
+  departmentId: z.coerce.number().int().positive("Department is required"),
   joiningDate: z.coerce.date(),
 });
 
@@ -887,13 +927,13 @@ export type UpdateEmployeeInput = z.infer<typeof updateEmployeeSchema>;
 
 ```ts
 // src/common/middlewares/validate.ts
-import type { RequestHandler } from 'express';
-import type { ZodType } from 'zod';
+import type { RequestHandler } from "express";
+import type { ZodType } from "zod";
 
 export const validate =
   (schema: ZodType): RequestHandler =>
   (req, _res, next) => {
-    req.body = schema.parse(req.body);   // throws ZodError → error handler returns 400 (Section 4.8)
+    req.body = schema.parse(req.body); // throws ZodError → error handler returns 400 (Section 4.8)
     next();
   };
 ```
@@ -904,16 +944,16 @@ For **`req.params` and `req.query`** (read-only in Express 5), parse them at the
 
 ```ts
 // src/common/validators/params.validator.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 export const idParamSchema = z.object({
-  id: z.coerce.number().int().positive('Invalid id'),
+  id: z.coerce.number().int().positive("Invalid id"),
 });
 ```
 
 After validation, the controller and service receive **clean, typed, trimmed data**. Unknown fields (like `role: 'admin'`) are stripped, so a client can never set a field we didn't explicitly allow (see also Section 4.13).
 
-**Validation vs. business rules:** the schema checks *shape* ("is this a valid email?"). The service checks *business rules* ("is this email already used in our organization?"). Don't mix them.
+**Validation vs. business rules:** the schema checks _shape_ ("is this a valid email?"). The service checks _business rules_ ("is this email already used in our organization?"). Don't mix them.
 
 ---
 
@@ -925,23 +965,26 @@ A service function owns a business operation from start to finish. It doesn't kn
 
 ```ts
 // src/modules/employee/employee.service.ts
-import type { Employee } from '@prisma/client';
-import { prisma } from '../../db/client.js';
-import { ConflictError, NotFoundError } from '../../common/errors/app-error.js';
-import type { AuthUser } from '../auth/index.js';
-import { salaryService } from '../salary/index.js';
-import * as employeeRepository from './employee.repository.js';
-import { welcomeEmailQueue } from './employee.queue.js';
-import type { CreateEmployeeInput } from './employee.validator.js';
+import type { Employee } from "@prisma/client";
+import { prisma } from "../../db/client.js";
+import { ConflictError, NotFoundError } from "../../common/errors/app-error.js";
+import type { AuthUser } from "../auth/index.js";
+import { salaryService } from "../salary/index.js";
+import * as employeeRepository from "./employee.repository.js";
+import { welcomeEmailQueue } from "./employee.queue.js";
+import type { CreateEmployeeInput } from "./employee.validator.js";
 
 export const createEmployee = async (
   input: CreateEmployeeInput,
   currentUser: AuthUser,
 ): Promise<Employee> => {
-  const existing = await employeeRepository.findByEmail(input.email, currentUser.organizationId);
+  const existing = await employeeRepository.findByEmail(
+    input.email,
+    currentUser.organizationId,
+  );
 
   if (existing) {
-    throw new ConflictError('An employee with this email already exists');
+    throw new ConflictError("An employee with this email already exists");
   }
 
   const employee = await prisma.$transaction(async (tx) => {
@@ -955,7 +998,7 @@ export const createEmployee = async (
     return created;
   });
 
-  await welcomeEmailQueue.add('send', { employeeId: employee.id });
+  await welcomeEmailQueue.add("send", { employeeId: employee.id });
 
   return employee;
 };
@@ -990,7 +1033,9 @@ If a function only passes a call straight through with no rules, question whethe
 
 ```ts
 // in a controller
-const employees = await prisma.employee.findMany({ where: { status: 'active', organizationId } });
+const employees = await prisma.employee.findMany({
+  where: { status: "active", organizationId },
+});
 ```
 
 Why it hurts: the same query is rewritten in many places, tenant filtering is easy to forget, and optimizing queries means hunting through the whole codebase.
@@ -1001,7 +1046,7 @@ Where does it go instead? The module's **repository**. Each module's repository 
 
 ```ts
 // src/db/client.ts
-import { PrismaClient, type Prisma } from '@prisma/client';
+import { PrismaClient, type Prisma } from "@prisma/client";
 
 export const prisma = new PrismaClient();
 
@@ -1011,15 +1056,23 @@ export type DbClient = Prisma.TransactionClient;
 
 ```ts
 // src/modules/employee/employee.repository.ts
-import type { Employee, Prisma } from '@prisma/client';
-import { prisma, type DbClient } from '../../db/client.js';
-import { EMPLOYEE_STATUS } from './employee.constants.js';
-import type { EmployeeWithDepartment } from './employee.types.js';
+import type { Employee, Prisma } from "@prisma/client";
+import { prisma, type DbClient } from "../../db/client.js";
+import { EMPLOYEE_STATUS } from "./employee.constants.js";
+import type { EmployeeWithDepartment } from "./employee.types.js";
 
-export const findById = (id: number, organizationId: number, db: DbClient = prisma): Promise<Employee | null> =>
+export const findById = (
+  id: number,
+  organizationId: number,
+  db: DbClient = prisma,
+): Promise<Employee | null> =>
   db.employee.findFirst({ where: { id, organizationId } });
 
-export const findByEmail = (email: string, organizationId: number, db: DbClient = prisma): Promise<Employee | null> =>
+export const findByEmail = (
+  email: string,
+  organizationId: number,
+  db: DbClient = prisma,
+): Promise<Employee | null> =>
   db.employee.findFirst({ where: { email, organizationId } });
 
 export const findActive = (
@@ -1030,16 +1083,23 @@ export const findActive = (
   db.employee.findMany({
     where: { organizationId, status: EMPLOYEE_STATUS.ACTIVE },
     include: { department: true },
-    orderBy: { createdAt: 'desc' },
+    orderBy: { createdAt: "desc" },
     skip,
     take,
   });
 
-export const countActive = (organizationId: number, db: DbClient = prisma): Promise<number> =>
-  db.employee.count({ where: { organizationId, status: EMPLOYEE_STATUS.ACTIVE } });
+export const countActive = (
+  organizationId: number,
+  db: DbClient = prisma,
+): Promise<number> =>
+  db.employee.count({
+    where: { organizationId, status: EMPLOYEE_STATUS.ACTIVE },
+  });
 
-export const create = (data: Prisma.EmployeeUncheckedCreateInput, db: DbClient = prisma): Promise<Employee> =>
-  db.employee.create({ data });
+export const create = (
+  data: Prisma.EmployeeUncheckedCreateInput,
+  db: DbClient = prisma,
+): Promise<Employee> => db.employee.create({ data });
 ```
 
 The optional `db` parameter lets a service pass in a transaction client (`tx`), see Section 4.4.
@@ -1065,9 +1125,9 @@ fs.readFile(path, (err, file) => {
 ✅ Good
 
 ```ts
-import { readFile } from 'node:fs/promises';
+import { readFile } from "node:fs/promises";
 
-const file = await readFile(path, 'utf8');
+const file = await readFile(path, "utf8");
 const rows = parseCsv(file);
 
 await saveRows(rows);
@@ -1102,7 +1162,7 @@ Use sequential `await` only when one step **depends on** the previous one.
 ❌ Bad — if this rejects, nobody handles it:
 
 ```ts
-sendWelcomeEmail(employee.email);   // missing await
+sendWelcomeEmail(employee.email); // missing await
 ```
 
 Where does it go instead? If the work must happen, `await` it. If it can happen later, put it on the module's **queue** (Section 4.10). The `@typescript-eslint/no-floating-promises` rule (Section 6.2) catches this automatically.
@@ -1116,10 +1176,13 @@ Node runs your JavaScript on **one thread**. While one request does heavy synchr
 ❌ Bad
 
 ```ts
-export const exportReport = async (req: Request, res: Response): Promise<void> => {
-  const template = fs.readFileSync('./templates/report.html', 'utf8');  // sync I/O
-  const hash = bcrypt.hashSync(req.body.password, 12);                  // sync CPU work
-  const pdf = generateHugePdf(rows);                                    // seconds of CPU
+export const exportReport = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const template = fs.readFileSync("./templates/report.html", "utf8"); // sync I/O
+  const hash = bcrypt.hashSync(req.body.password, 12); // sync CPU work
+  const pdf = generateHugePdf(rows); // seconds of CPU
 
   res.send(pdf);
 };
@@ -1127,12 +1190,12 @@ export const exportReport = async (req: Request, res: Response): Promise<void> =
 
 Where does each piece go instead?
 
-| Blocking code | Move it to... |
-|---|---|
-| `readFileSync`, `writeFileSync` in a request | `node:fs/promises` (`await readFile`) |
-| `bcrypt.hashSync`, `crypto.pbkdf2Sync` | The async version (`await bcrypt.hash`) |
+| Blocking code                                          | Move it to...                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `readFileSync`, `writeFileSync` in a request           | `node:fs/promises` (`await readFile`)                                                       |
+| `bcrypt.hashSync`, `crypto.pbkdf2Sync`                 | The async version (`await bcrypt.hash`)                                                     |
 | Big CPU work (PDFs, image resizing, large CSV parsing) | The module's **queue + worker** (Section 4.10), or `worker_threads` for in-process CPU work |
-| `JSON.parse` of huge payloads | Stream processing, or limit body size (`express.json({ limit: '1mb' })`) |
+| `JSON.parse` of huge payloads                          | Stream processing, or limit body size (`express.json({ limit: '1mb' })`)                    |
 
 Sync file reads are acceptable **once at startup** (e.g. loading a config file), never inside a request handler.
 
@@ -1146,7 +1209,7 @@ Sync file reads are acceptable **once at startup** (e.g. loading a config file),
 
 ```ts
 // src/common/errors/app-error.ts
-import type { FieldError } from '../types/api-response.js';
+import type { FieldError } from "../types/api-response.js";
 
 export class AppError extends Error {
   readonly statusCode: number;
@@ -1161,25 +1224,31 @@ export class AppError extends Error {
 }
 
 export class ValidationError extends AppError {
-  constructor(errors: FieldError[], message = 'Validation failed') {
+  constructor(errors: FieldError[], message = "Validation failed") {
     super(message, 400, errors);
   }
 }
 
 export class UnauthorizedError extends AppError {
-  constructor(message = 'Authentication required') {
+  constructor(message = "Authentication required") {
     super(message, 401);
   }
 }
 
+export class TooManyRequestsError extends AppError {
+  constructor(message = "Too many requests, please try again later") {
+    super(message, 429);
+  }
+}
+
 export class ForbiddenError extends AppError {
-  constructor(message = 'You are not allowed to perform this action') {
+  constructor(message = "You are not allowed to perform this action") {
     super(message, 403);
   }
 }
 
 export class NotFoundError extends AppError {
-  constructor(message = 'Resource not found') {
+  constructor(message = "Resource not found") {
     super(message, 404);
   }
 }
@@ -1195,9 +1264,95 @@ Use `ValidationError` in a service when a **business rule** fails on a specific 
 
 ```ts
 if (input.joiningDate < organization.foundedOn) {
-  throw new ValidationError([{ field: 'joiningDate', message: 'Joining date cannot be before the organization was founded' }]);
+  throw new ValidationError([
+    {
+      field: "joiningDate",
+      message: "Joining date cannot be before the organization was founded",
+    },
+  ]);
 }
 ```
+
+Use `TooManyRequestsError` for **business limits** that a generic rate limiter can't know about:
+
+```ts
+// src/modules/auth/auth.service.ts
+const MAX_OTP_REQUESTS_PER_HOUR = 5;
+
+export const requestOtp = async (phone: string): Promise<void> => {
+  const recentRequestCount = await otpRepository.countSince(phone, subHours(new Date(), 1));
+
+  if (recentRequestCount >= MAX_OTP_REQUESTS_PER_HOUR) {
+    throw new TooManyRequestsError('Too many OTP requests, please try again in an hour');
+  }
+
+  ...
+};
+```
+
+### Rate Limiters Must Return the Standard Error
+
+❌ Bad — `express-rate-limit`'s default reply is a plain-text body, which breaks the response structure the frontend relies on:
+
+```ts
+app.use(
+  "/api/v1/auth/login",
+  rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }),
+);
+```
+
+Where does it go instead? One shared **rate-limiter factory** that passes a `TooManyRequestsError` to the error handler, so a `429` looks like every other error.
+
+✅ Good
+
+```ts
+// src/common/middlewares/rate-limit.ts
+import type { RequestHandler } from "express";
+import rateLimit from "express-rate-limit";
+import { TooManyRequestsError } from "../errors/app-error.js";
+
+interface RateLimitOptions {
+  windowMs: number;
+  limit: number;
+  message?: string;
+}
+
+export const createRateLimiter = ({
+  windowMs,
+  limit,
+  message,
+}: RateLimitOptions): RequestHandler =>
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: "draft-7", // sends RateLimit headers so clients know when to retry
+    legacyHeaders: false,
+    handler: (_req, _res, next) => next(new TooManyRequestsError(message)),
+  });
+```
+
+```ts
+// src/app.ts
+app.use("/api/v1", createRateLimiter({ windowMs: 60 * 1000, limit: 100 })); // general API limit
+app.use(
+  "/api/v1/auth/login",
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    message: "Too many login attempts, please try again later",
+  }),
+);
+```
+
+```json
+{
+  "success": false,
+  "statusCode": 429,
+  "message": "Too many login attempts, please try again later"
+}
+```
+
+**MUST:** With multiple instances (Section 4.15), use a **Redis store** for the rate limiter (e.g. `rate-limit-redis`). The default in-memory store counts per instance, so the real limit becomes `limit × number of instances`.
 
 ### Throw in Services, Respond in One Place
 
@@ -1207,7 +1362,7 @@ if (input.joiningDate < organization.foundedOn) {
 try {
   const employee = await employeeService.getEmployee(id, req.user);
 } catch (e) {
-  res.status(500).json({ msg: (e as Error).message });   // leaks internal error messages
+  res.status(500).json({ msg: (e as Error).message }); // leaks internal error messages
 }
 ```
 
@@ -1217,11 +1372,17 @@ Where does it go instead? Services **throw** an `AppError`. A single **error-han
 
 ```ts
 // src/modules/employee/employee.service.ts
-export const getEmployee = async (id: number, currentUser: AuthUser): Promise<Employee> => {
-  const employee = await employeeRepository.findById(id, currentUser.organizationId);
+export const getEmployee = async (
+  id: number,
+  currentUser: AuthUser,
+): Promise<Employee> => {
+  const employee = await employeeRepository.findById(
+    id,
+    currentUser.organizationId,
+  );
 
   if (!employee) {
-    throw new NotFoundError('Employee not found');
+    throw new NotFoundError("Employee not found");
   }
 
   return employee;
@@ -1230,49 +1391,58 @@ export const getEmployee = async (id: number, currentUser: AuthUser): Promise<Em
 
 ```ts
 // src/common/middlewares/error-handler.ts
-import type { ErrorRequestHandler } from 'express';
-import { ZodError } from 'zod';
-import { AppError } from '../errors/app-error.js';
-import type { FieldError } from '../types/api-response.js';
-import { logger } from '../utils/logger.js';
-import { sendError } from '../utils/response.js';
-import multer from 'multer';
+import type { ErrorRequestHandler } from "express";
+import { ZodError } from "zod";
+import { AppError } from "../errors/app-error.js";
+import type { FieldError } from "../types/api-response.js";
+import { logger } from "../utils/logger.js";
+import { sendError } from "../utils/response.js";
+import multer from "multer";
 
 const toFieldErrors = (error: ZodError): FieldError[] =>
   error.issues.map((issue) => ({
-    field: issue.path.join('.'),
+    field: issue.path.join("."),
     message: issue.message,
   }));
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ZodError) {
-    return sendError(res, { statusCode: 400, message: 'Validation failed', errors: toFieldErrors(err) });
+    return sendError(res, {
+      statusCode: 400,
+      message: "Validation failed",
+      errors: toFieldErrors(err),
+    });
   }
 
   if (err instanceof multer.MulterError) {
-    const message = err.code === 'LIMIT_FILE_SIZE' ? 'File is too large' : err.message;
+    const message =
+      err.code === "LIMIT_FILE_SIZE" ? "File is too large" : err.message;
 
     return sendError(res, {
       statusCode: 400,
-      message: 'File upload failed',
-      errors: [{ field: err.field ?? 'file', message }],
+      message: "File upload failed",
+      errors: [{ field: err.field ?? "file", message }],
     });
   }
 
   if (err instanceof AppError) {
-    return sendError(res, { statusCode: err.statusCode, message: err.message, errors: err.errors });
+    return sendError(res, {
+      statusCode: err.statusCode,
+      message: err.message,
+      errors: err.errors,
+    });
   }
 
-  logger.error({ err, requestId: req.id }, 'Unhandled error');
+  logger.error({ err, requestId: req.id }, "Unhandled error");
 
-  sendError(res, { statusCode: 500, message: 'Internal server error' });
+  sendError(res, { statusCode: 500, message: "Internal server error" });
 };
 ```
 
 ```ts
 // src/common/middlewares/not-found.ts
-import type { RequestHandler } from 'express';
-import { NotFoundError } from '../errors/app-error.js';
+import type { RequestHandler } from "express";
+import { NotFoundError } from "../errors/app-error.js";
 
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new NotFoundError(`Route ${req.method} ${req.path} not found`));
@@ -1307,13 +1477,13 @@ If you catch an error, you must do something meaningful: retry, convert it into 
 
 ```ts
 // src/server.ts
-process.on('unhandledRejection', (reason: unknown) => {
-  logger.fatal({ reason }, 'Unhandled promise rejection');
+process.on("unhandledRejection", (reason: unknown) => {
+  logger.fatal({ reason }, "Unhandled promise rejection");
   process.exit(1);
 });
 
-process.on('uncaughtException', (err: Error) => {
-  logger.fatal({ err }, 'Uncaught exception');
+process.on("uncaughtException", (err: Error) => {
+  logger.fatal({ err }, "Uncaught exception");
   process.exit(1);
 });
 ```
@@ -1329,24 +1499,24 @@ After an uncaught error the process is in an unknown state — log it, exit, and
 ❌ Bad
 
 ```ts
-console.log('employee created', employee);
+console.log("employee created", employee);
 ```
 
 ✅ Good
 
 ```ts
 // src/common/utils/logger.ts
-import pino from 'pino';
-import { config } from '../../config/index.js';
+import pino from "pino";
+import { config } from "../../config/index.js";
 
 export const logger = pino({
   level: config.LOG_LEVEL,
-  redact: ['req.headers.authorization', '*.password', '*.token'],
+  redact: ["req.headers.authorization", "*.password", "*.token"],
 });
 ```
 
 ```ts
-logger.info({ employeeId: employee.id, organizationId }, 'Employee created');
+logger.info({ employeeId: employee.id, organizationId }, "Employee created");
 ```
 
 - Log **structured data** (an object) plus a short message — logs become searchable.
@@ -1364,34 +1534,43 @@ Anything the user doesn't need to wait for goes on a queue: emails, SMS, PDF/pay
 ❌ Bad — the user waits 4 seconds for an email provider:
 
 ```ts
-await emailClient.send({ to: employee.email, template: 'welcome' });
+await emailClient.send({ to: employee.email, template: "welcome" });
 ```
 
 ✅ Good — the queue and worker live inside the module that owns the job, and the job data is typed:
 
 ```ts
 // src/modules/employee/employee.queue.ts
-import { Queue } from 'bullmq';
-import { redisConnection } from '../../config/redis.js';
+import { Queue } from "bullmq";
+import { redisConnection } from "../../config/redis.js";
 
 export interface WelcomeEmailJobData {
   employeeId: number;
 }
 
-export const WELCOME_EMAIL_QUEUE = 'employee-welcome-email';
+export const WELCOME_EMAIL_QUEUE = "employee-welcome-email";
 
-export const welcomeEmailQueue = new Queue<WelcomeEmailJobData>(WELCOME_EMAIL_QUEUE, {
-  connection: redisConnection,
-  defaultJobOptions: { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
-});
+export const welcomeEmailQueue = new Queue<WelcomeEmailJobData>(
+  WELCOME_EMAIL_QUEUE,
+  {
+    connection: redisConnection,
+    defaultJobOptions: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 5000 },
+    },
+  },
+);
 ```
 
 ```ts
 // src/modules/employee/employee.worker.ts
-import { Worker } from 'bullmq';
-import { redisConnection } from '../../config/redis.js';
-import * as employeeService from './employee.service.js';
-import { WELCOME_EMAIL_QUEUE, type WelcomeEmailJobData } from './employee.queue.js';
+import { Worker } from "bullmq";
+import { redisConnection } from "../../config/redis.js";
+import * as employeeService from "./employee.service.js";
+import {
+  WELCOME_EMAIL_QUEUE,
+  type WelcomeEmailJobData,
+} from "./employee.queue.js";
 
 export const welcomeEmailWorker = new Worker<WelcomeEmailJobData>(
   WELCOME_EMAIL_QUEUE,
@@ -1408,18 +1587,18 @@ export const sendWelcomeEmail = async (employeeId: number): Promise<void> => {
   const employee = await employeeRepository.findByIdUnscoped(employeeId);
 
   if (!employee || employee.welcomeEmailSentAt) {
-    return;   // already handled — safe to retry
+    return; // already handled — safe to retry
   }
 
-  await emailClient.send({ to: employee.email, template: 'welcome' });
+  await emailClient.send({ to: employee.email, template: "welcome" });
   await employeeRepository.markWelcomeEmailSent(employee.id);
 };
 ```
 
 ```ts
 // src/worker.ts — runs as a separate process from the API
-import './modules/employee/employee.worker.js';
-import './modules/payslip/payslip.worker.js';
+import "./modules/employee/employee.worker.js";
+import "./modules/payslip/payslip.worker.js";
 ```
 
 ### Rules for Jobs
@@ -1438,8 +1617,8 @@ import './modules/payslip/payslip.worker.js';
 ❌ Bad — `process.env` read all over the codebase, with no validation:
 
 ```ts
-const token = sign(payload, process.env.JWT_SECRET!);         // undefined in prod? crashes later
-const pageSize = process.env.PAGE_SIZE || 20;                  // string '20', not a number
+const token = sign(payload, process.env.JWT_SECRET!); // undefined in prod? crashes later
+const pageSize = process.env.PAGE_SIZE || 20; // string '20', not a number
 ```
 
 Where does it go instead? One **config module** that reads and validates every variable **at startup**. Every module imports the typed `config`.
@@ -1448,26 +1627,33 @@ Where does it go instead? One **config module** that reads and validates every v
 
 ```ts
 // src/config/index.ts
-import 'dotenv/config';
-import { z } from 'zod';
+import "dotenv/config";
+import { z } from "zod";
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
   PORT: z.coerce.number().default(3000),
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
   JWT_SECRET: z.string().min(32),
-  ALLOWED_ORIGINS: z.string().transform((value) => value.split(',').map((origin) => origin.trim())),
-  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  ALLOWED_ORIGINS: z
+    .string()
+    .transform((value) => value.split(",").map((origin) => origin.trim())),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   STORAGE_BUCKET: z.string().min(1),
   STORAGE_REGION: z.string().min(1),
+  JWT_SECRET: z.string().min(32), // HS256 secret — at least 32 random characters
+  JWT_ISSUER: z.string().default("interloid-hrms-api"),
+  JWT_AUDIENCE: z.string().default("interloid-hrms-web"),
 });
 
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
   // The logger depends on config, so console is acceptable here only.
-  console.error('Invalid environment configuration:', parsed.error.issues);
+  console.error("Invalid environment configuration:", parsed.error.issues);
   process.exit(1);
 }
 
@@ -1478,9 +1664,9 @@ export const config: Readonly<Config> = Object.freeze(parsed.data);
 
 ```ts
 // src/modules/auth/auth.service.ts
-import { config } from '../../config/index.js';
+import { config } from "../../config/index.js";
 
-const token = sign(payload, config.JWT_SECRET);   // typed as string, guaranteed to exist
+const token = sign(payload, config.JWT_SECRET); // typed as string, guaranteed to exist
 ```
 
 If a variable is missing, the app **refuses to start** instead of failing randomly in production.
@@ -1509,7 +1695,9 @@ await prisma.$queryRawUnsafe(`SELECT * FROM employees WHERE name = '${name}'`);
 await prisma.employee.findMany({ where: { name } });
 
 // If raw SQL is truly needed, use the tagged template (parameterized):
-await prisma.$queryRaw<Employee[]>`SELECT * FROM employees WHERE name = ${name}`;
+await prisma.$queryRaw<
+  Employee[]
+>`SELECT * FROM employees WHERE name = ${name}`;
 ```
 
 Raw queries belong only in the module's **repository** (Section 4.5).
@@ -1522,14 +1710,18 @@ Raw queries belong only in the module's **repository** (Section 4.5).
 const employees = await prisma.employee.findMany();
 
 for (const employee of employees) {
-  const department = await prisma.department.findUnique({ where: { id: employee.departmentId } });
+  const department = await prisma.department.findUnique({
+    where: { id: employee.departmentId },
+  });
 }
 ```
 
 ✅ Good — one query with the relation:
 
 ```ts
-const employees = await prisma.employee.findMany({ include: { department: true } });
+const employees = await prisma.employee.findMany({
+  include: { department: true },
+});
 ```
 
 Reading a related table with `include` inside a repository is fine. **Writing** to another module's table must go through that module's service (Section 2.5).
@@ -1537,7 +1729,9 @@ Reading a related table with `include` inside a repository is fine. **Writing** 
 ### Select Only What You Need
 
 ```ts
-await prisma.employee.findMany({ select: { id: true, name: true, email: true } });
+await prisma.employee.findMany({
+  select: { id: true, name: true, email: true },
+});
 ```
 
 Useful for large tables and lists. Prisma infers the narrower return type automatically. Don't over-engineer every query.
@@ -1551,7 +1745,7 @@ When several writes must succeed or fail together, use `prisma.$transaction` in 
 ❌ Bad — returns 50,000 rows:
 
 ```ts
-router.get('/', async (_req, res) => {
+router.get("/", async (_req, res) => {
   res.json(await prisma.employee.findMany());
 });
 ```
@@ -1560,7 +1754,7 @@ router.get('/', async (_req, res) => {
 
 ```ts
 // src/common/validators/pagination.validator.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 export const MAX_PAGE_SIZE = 100;
 
@@ -1579,7 +1773,10 @@ export const listActiveEmployees = async (
   currentUser: AuthUser,
 ): Promise<{ items: EmployeeWithDepartment[]; total: number }> => {
   const [items, total] = await Promise.all([
-    employeeRepository.findActive(currentUser.organizationId, { skip: (page - 1) * limit, take: limit }),
+    employeeRepository.findActive(currentUser.organizationId, {
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
     employeeRepository.countActive(currentUser.organizationId),
   ]);
 
@@ -1607,14 +1804,14 @@ The controller returns the items with pagination `meta` (see the list example in
 
 ### Authentication vs. Authorization
 
-- **Authentication** — *who is this user?* → the shared `authenticate` middleware verifies the token, sets `req.user`, and throws `UnauthorizedError` (401) if the token is missing or invalid.
-- **Authorization** — *is this user allowed to do this?* → checked in the shared `authorize` middleware for role rules, or in the module's **service** for rules that depend on the record.
+- **Authentication** — _who is this user?_ → the shared `authenticate` middleware verifies the token, sets `req.user`, and throws `UnauthorizedError` (401) if the token is missing or invalid.
+- **Authorization** — _is this user allowed to do this?_ → checked in the shared `authorize` middleware for role rules, or in the module's **service** for rules that depend on the record.
 
 ```ts
 // src/common/middlewares/authorize.ts
-import type { RequestHandler } from 'express';
-import type { UserRole } from '../../modules/auth/index.js';
-import { ForbiddenError } from '../errors/app-error.js';
+import type { RequestHandler } from "express";
+import type { UserRole } from "../../modules/auth/index.js";
+import { ForbiddenError } from "../errors/app-error.js";
 
 export const authorize =
   (...allowedRoles: UserRole[]): RequestHandler =>
@@ -1629,7 +1826,11 @@ export const authorize =
 
 ```ts
 // src/modules/employee/employee.routes.ts
-router.delete('/:id', authorize('admin', 'hr_manager'), employeeController.remove);
+router.delete(
+  "/:id",
+  authorize("admin", "hr_manager"),
+  employeeController.remove,
+);
 ```
 
 Because `UserRole` is a union type, a typo like `authorize('hr_manger')` is a compile error. Hiding a button in the frontend is **not** authorization.
@@ -1656,41 +1857,195 @@ Values like `organizationId`, `role`, `salary`, or `isAdmin` sent in `req.body` 
 
 ```ts
 // src/app.ts
-import express from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
-import rateLimit from 'express-rate-limit';
-import { config } from './config/index.js';
-import { errorHandler } from './common/middlewares/error-handler.js';
-import { notFoundHandler } from './common/middlewares/not-found.js';
-import { authRoutes } from './modules/auth/index.js';
-import { employeeRoutes } from './modules/employee/index.js';
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+import { config } from "./config/index.js";
+import { generateOpenApiDocument } from "./docs/openapi.js";
+import { errorHandler } from "./common/middlewares/error-handler.js";
+import { notFoundHandler } from "./common/middlewares/not-found.js";
+import { createRateLimiter } from "./common/middlewares/rate-limit.js";
+import { authRoutes } from "./modules/auth/index.js";
+import { employeeRoutes } from "./modules/employee/index.js";
 
 export const app = express();
 
-app.disable('x-powered-by');
-app.use(helmet());                                            // security headers
-app.use(cors({ origin: config.ALLOWED_ORIGINS }));           // never origin: '*' with credentials
-app.use(express.json({ limit: '1mb' }));                      // limit body size
+app.disable("x-powered-by");
+app.use(helmet()); // security headers
+app.use(cors({ origin: config.ALLOWED_ORIGINS })); // never origin: '*' with credentials
+app.use(express.json({ limit: "1mb" })); // limit body size
 
-app.use('/api/v1/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }));
+app.use("/api/v1", createRateLimiter({ windowMs: 60 * 1000, limit: 100 })); // Section 4.8
+app.use(
+  "/api/v1/auth/login",
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    message: "Too many login attempts, please try again later",
+  }),
+);
 
-app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/employees', employeeRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/employees", employeeRoutes);
+
+if (config.NODE_ENV !== "production") {
+  const openApiDocument = generateOpenApiDocument(); // Section 4.17
+
+  app.get("/docs/openapi.json", (_req, res) => {
+    res.json(openApiDocument);
+  });
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
 ```
 
-### Passwords and Tokens
+### Passwords
 
-- Hash passwords with **bcrypt** or **argon2** (async versions — Section 4.7). Never store plaintext or reversible encryption.
-- Keep JWTs short-lived; never put sensitive data inside a JWT payload (it is only encoded, not encrypted).
+- Hash passwords with **bcrypt** or **argon2**, using the async API (Section 4.7). Never store plaintext or reversibly encrypted passwords.
 
-### Dependencies
+### JSON Web Tokens (JWT)
 
-- **MUST:** Commit `package-lock.json`. Use `npm ci` in CI and production for reproducible installs.
-- Run `npm audit` regularly and before releases. Don't add a package for something a few lines of code can do — every dependency is a security and maintenance risk.
+A JWT is a **signed** (not encrypted) token that says "this user is X, with role Y, until time Z". Anyone can read its contents; only the holder of the signing key can create a valid one.
+
+#### Where to Use JWT — and Where Not To
+
+| Use case                                                   | Use                                                                                | Why                                                                                      |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Web / mobile app calling our API                           | ✅ **JWT access token**, short-lived (15 minutes)                                  | Stateless — the API verifies it without a database lookup                                |
+| One backend service calling another                        | ✅ **JWT**, signed with **RS256/ES256**, with `audience` set to the target service | The receiving service verifies with a public key and can't mint tokens                   |
+| Staying logged in (refresh token)                          | ❌ Not a JWT — use an **opaque random token** stored hashed in the database        | Must be revocable on logout or password change                                           |
+| Password reset / email verification link                   | ❌ Not a JWT — use an **opaque, single-use token** stored hashed with an expiry    | A JWT can't be "used up"; it stays valid until it expires                                |
+| Sessions that need instant logout or "log out all devices" | ❌ JWT alone can't do this                                                         | A JWT is valid until `exp`; pair short-lived access tokens with revocable refresh tokens |
+
+#### Which Algorithm to Use
+
+| Algorithm | Type                                                 | Use it when                                                                                         | Key                                         |
+| --------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **HS256** | Symmetric — one shared secret signs **and** verifies | **Default for our API**: the same service issues and verifies tokens                                | `JWT_SECRET`, at least 32 random characters |
+| **RS256** | Asymmetric — private key signs, public key verifies  | Other services or third parties must verify our tokens; only the auth service holds the private key | RSA key pair (2048-bit or more)             |
+| **ES256** | Asymmetric (elliptic curve)                          | Same as RS256, with smaller keys and tokens — use when every consumer's library supports it         | EC P-256 key pair                           |
+| `none`    | No signature                                         | **Never**                                                                                           | —                                           |
+
+- **MUST NOT:** Share the HS256 secret with another service. Anyone with the secret can **create** tokens, not just verify them. If another service needs to verify our tokens, switch to RS256 and give it only the public key.
+- **MUST:** Store secrets and private keys in environment variables or a secret manager, validated by the config module (Section 4.11) — never in code.
+
+#### Always Pin the Algorithm When Verifying
+
+❌ Bad — accepts whatever algorithm the token's header claims:
+
+```ts
+const payload = jwt.verify(token, config.JWT_SECRET);
+```
+
+Why it hurts: in an **algorithm confusion** attack, the attacker edits the token header (for example, to `none`, or from RS256 to HS256 signed with your _public_ key). If the server doesn't pin the algorithm, it may accept a forged token.
+
+✅ Good — pin the algorithm, issuer, and audience, and validate the payload's shape:
+
+```bash
+npm install jsonwebtoken
+npm install --save-dev @types/jsonwebtoken
+```
+
+```ts
+// src/modules/auth/auth.constants.ts
+export const USER_ROLES = ["admin", "hr_manager", "employee"] as const;
+
+// src/modules/auth/auth.types.ts
+import type { USER_ROLES } from "./auth.constants.js";
+
+export type UserRole = (typeof USER_ROLES)[number]; // derived, not written twice (Section 3.1)
+
+export interface AuthUser {
+  id: number;
+  organizationId: number;
+  role: UserRole;
+}
+```
+
+```ts
+// src/modules/auth/token.service.ts
+import jwt from "jsonwebtoken";
+import { z } from "zod";
+import { config } from "../../config/index.js";
+import { USER_ROLES } from "./auth.constants.js";
+import type { AuthUser } from "./auth.types.js";
+
+const JWT_ALGORITHM = "HS256";
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
+
+const accessTokenPayloadSchema = z.object({
+  sub: z.coerce.number().int().positive(), // user id
+  org: z.number().int().positive(), // organization id
+  role: z.enum(USER_ROLES),
+});
+
+export const signAccessToken = (user: AuthUser): string =>
+  jwt.sign({ org: user.organizationId, role: user.role }, config.JWT_SECRET, {
+    algorithm: JWT_ALGORITHM,
+    subject: String(user.id),
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+    issuer: config.JWT_ISSUER,
+    audience: config.JWT_AUDIENCE,
+  });
+
+export const verifyAccessToken = (token: string): AuthUser => {
+  const payload = jwt.verify(token, config.JWT_SECRET, {
+    algorithms: [JWT_ALGORITHM], // MUST: never accept another algorithm
+    issuer: config.JWT_ISSUER,
+    audience: config.JWT_AUDIENCE,
+  });
+
+  const { sub, org, role } = accessTokenPayloadSchema.parse(payload);
+
+  return { id: sub, organizationId: org, role };
+};
+```
+
+```ts
+// src/modules/auth/index.ts
+export * as tokenService from "./token.service.js";
+```
+
+```ts
+// src/common/middlewares/authenticate.ts
+import type { RequestHandler } from "express";
+import { tokenService } from "../../modules/auth/index.js";
+import { UnauthorizedError } from "../errors/app-error.js";
+
+export const authenticate: RequestHandler = (req, _res, next) => {
+  const [type, token] = req.headers.authorization?.split(" ") ?? [];
+
+  if (type !== "Bearer" || !token) {
+    return next(new UnauthorizedError());
+  }
+
+  try {
+    req.user = tokenService.verifyAccessToken(token);
+  } catch {
+    return next(new UnauthorizedError("Invalid or expired token"));
+  }
+
+  next();
+};
+```
+
+Switching to **RS256** changes only the keys and the algorithm in `token.service.ts`:
+
+```ts
+jwt.sign(payload, config.JWT_PRIVATE_KEY, { algorithm: 'RS256', ... });                 // auth service only
+jwt.verify(token, config.JWT_PUBLIC_KEY, { algorithms: ['RS256'], ... });               // any service
+```
+
+#### JWT Rules
+
+- **MUST:** Keep access tokens short-lived (**15 minutes**). Use a refresh token to get a new one.
+- **MUST:** Put only what the API needs in the payload — user id (`sub`), organization, role. **Never** put passwords, salary, personal documents, or anything secret: the payload is only Base64-encoded and anyone can read it.
+- **MUST:** Always set and check `exp`, `iss`, and `aud`.
+- **MUST:** Refresh tokens are **opaque random values** (`crypto.randomBytes(32)`), stored **hashed** in the database with an expiry, **rotated** on every use, and **revoked** on logout or password change.
+- **MUST:** On the web, keep the access token **in memory** and the refresh token in an **`httpOnly`, `Secure`, `SameSite`** cookie. **Never** store tokens in `localStorage` — any XSS bug could steal them. Mobile apps use the platform's secure storage (Keychain / Keystore).
 
 ---
 
@@ -1775,14 +2130,14 @@ app.use(errorHandler);
 
 ### Field Reference
 
-| Field | Present in | Meaning |
-|---|---|---|
-| `success` | Always | `true` for success, `false` for any error |
-| `statusCode` | Always | Same value as the HTTP status code |
-| `message` | Always | Short, human-readable summary — safe to show to the user |
-| `data` | Success only | The response payload: an object, an array, or `null` |
-| `meta` | Paginated lists only | `page`, `limit`, `total`, `totalPages` |
-| `errors` | Field-level errors only | Array of `{ field, message }` |
+| Field        | Present in              | Meaning                                                  |
+| ------------ | ----------------------- | -------------------------------------------------------- |
+| `success`    | Always                  | `true` for success, `false` for any error                |
+| `statusCode` | Always                  | Same value as the HTTP status code                       |
+| `message`    | Always                  | Short, human-readable summary — safe to show to the user |
+| `data`       | Success only            | The response payload: an object, an array, or `null`     |
+| `meta`       | Paginated lists only    | `page`, `limit`, `total`, `totalPages`                   |
+| `errors`     | Field-level errors only | Array of `{ field, message }`                            |
 
 ### Shared Types
 
@@ -1822,8 +2177,8 @@ export interface ErrorResponse {
 
 ```ts
 res.json(employee);
-res.status(201).json({ status: 'ok', result: employee });
-res.status(404).json({ error: 'not found' });
+res.status(201).json({ status: "ok", result: employee });
+res.status(404).json({ error: "not found" });
 ```
 
 Where does it go instead? **Success** responses go through `sendSuccess`. **Error** responses come only from the error middleware (Section 4.8), which uses `sendError`. Controllers never call `sendError` — they let services **throw**.
@@ -1832,9 +2187,14 @@ Where does it go instead? **Success** responses go through `sendSuccess`. **Erro
 
 ```ts
 // src/common/utils/response.ts
-import type { Response } from 'express';
-import type { PaginationInput } from '../validators/pagination.validator.js';
-import type { ErrorResponse, FieldError, PaginationMeta, SuccessResponse } from '../types/api-response.js';
+import type { Response } from "express";
+import type { PaginationInput } from "../validators/pagination.validator.js";
+import type {
+  ErrorResponse,
+  FieldError,
+  PaginationMeta,
+  SuccessResponse,
+} from "../types/api-response.js";
 
 interface SuccessOptions<T> {
   statusCode?: number;
@@ -1849,19 +2209,39 @@ interface ErrorOptions {
   errors?: FieldError[];
 }
 
-export const sendSuccess = <T>(res: Response, { statusCode = 200, message, data, meta }: SuccessOptions<T>): void => {
-  const body: SuccessResponse<T> = { success: true, statusCode, message, data, ...(meta && { meta }) };
+export const sendSuccess = <T>(
+  res: Response,
+  { statusCode = 200, message, data, meta }: SuccessOptions<T>,
+): void => {
+  const body: SuccessResponse<T> = {
+    success: true,
+    statusCode,
+    message,
+    data,
+    ...(meta && { meta }),
+  };
 
   res.status(statusCode).json(body);
 };
 
-export const sendError = (res: Response, { statusCode, message, errors }: ErrorOptions): void => {
-  const body: ErrorResponse = { success: false, statusCode, message, ...(errors?.length && { errors }) };
+export const sendError = (
+  res: Response,
+  { statusCode, message, errors }: ErrorOptions,
+): void => {
+  const body: ErrorResponse = {
+    success: false,
+    statusCode,
+    message,
+    ...(errors?.length && { errors }),
+  };
 
   res.status(statusCode).json(body);
 };
 
-export const buildPaginationMeta = ({ page, limit }: PaginationInput, total: number): PaginationMeta => ({
+export const buildPaginationMeta = (
+  { page, limit }: PaginationInput,
+  total: number,
+): PaginationMeta => ({
   page,
   limit,
   total,
@@ -1874,10 +2254,13 @@ export const buildPaginationMeta = ({ page, limit }: PaginationInput, total: num
 export const list = async (req: Request, res: Response): Promise<void> => {
   const pagination = paginationSchema.parse(req.query);
 
-  const { items, total } = await employeeService.listActiveEmployees(pagination, req.user);
+  const { items, total } = await employeeService.listActiveEmployees(
+    pagination,
+    req.user,
+  );
 
   sendSuccess(res, {
-    message: 'Employees fetched successfully',
+    message: "Employees fetched successfully",
     data: items.map(toEmployeeResponse),
     meta: buildPaginationMeta(pagination, total),
   });
@@ -1889,7 +2272,7 @@ export const remove = async (req: Request, res: Response): Promise<void> => {
 
   await employeeService.deleteEmployee(id, req.user);
 
-  sendSuccess(res, { message: 'Employee deleted successfully', data: null });
+  sendSuccess(res, { message: "Employee deleted successfully", data: null });
 };
 ```
 
@@ -1898,7 +2281,7 @@ export const remove = async (req: Request, res: Response): Promise<void> => {
 ❌ Bad — leaks `passwordHash`, internal flags, and every future column:
 
 ```ts
-sendSuccess(res, { message: 'User fetched successfully', data: user });
+sendSuccess(res, { message: "User fetched successfully", data: user });
 ```
 
 Where does it go instead? The module's **serializer**, which explicitly picks the fields the client may see. Its return type is the module's response type.
@@ -1907,25 +2290,36 @@ Where does it go instead? The module's **serializer**, which explicitly picks th
 
 ```ts
 // src/modules/employee/employee.types.ts
-import type { Department, Employee } from '@prisma/client';
+import type { Department, Employee } from "@prisma/client";
+import { z } from "zod";
 
-export type EmployeeWithDepartment = Employee & { department?: Department | null };
+export type EmployeeWithDepartment = Employee & {
+  department?: Department | null;
+};
 
-export interface EmployeeResponse {
-  id: number;
-  name: string;
-  email: string;
-  status: string;
-  joiningDate: string;
-  department: { id: number; name: string } | null;
-}
+// Used by the serializer's return type AND the API docs (Section 4.17), so they can never disagree
+export const employeeResponseSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  email: z.string(),
+  status: z.string(),
+  joiningDate: z.string(),
+  department: z.object({ id: z.number().int(), name: z.string() }).nullable(),
+});
+
+export type EmployeeResponse = z.infer<typeof employeeResponseSchema>;
 ```
 
 ```ts
 // src/modules/employee/employee.serializer.ts
-import type { EmployeeResponse, EmployeeWithDepartment } from './employee.types.js';
+import type {
+  EmployeeResponse,
+  EmployeeWithDepartment,
+} from "./employee.types.js";
 
-export const toEmployeeResponse = (employee: EmployeeWithDepartment): EmployeeResponse => ({
+export const toEmployeeResponse = (
+  employee: EmployeeWithDepartment,
+): EmployeeResponse => ({
   id: employee.id,
   name: employee.name,
   email: employee.email,
@@ -1943,17 +2337,17 @@ If someone later adds a field to `EmployeeResponse` but forgets the serializer, 
 
 `statusCode` in the body must always match the HTTP status.
 
-| Situation | Status | Message example |
-|---|---|---|
-| Successful read / update / delete | `200` | `Employee fetched successfully` |
-| Created | `201` | `Employee created successfully` |
-| Invalid input (with `errors`) | `400` | `Validation failed` |
-| Not logged in | `401` | `Authentication required` |
-| Logged in but not allowed | `403` | `You are not allowed to perform this action` |
-| Not found | `404` | `Employee not found` |
-| Duplicate / conflicting state | `409` | `An employee with this email already exists` |
-| Too many requests | `429` | `Too many requests, please try again later` |
-| Unexpected server error | `500` | `Internal server error` |
+| Situation                         | Status | Message example                              |
+| --------------------------------- | ------ | -------------------------------------------- |
+| Successful read / update / delete | `200`  | `Employee fetched successfully`              |
+| Created                           | `201`  | `Employee created successfully`              |
+| Invalid input (with `errors`)     | `400`  | `Validation failed`                          |
+| Not logged in                     | `401`  | `Authentication required`                    |
+| Logged in but not allowed         | `403`  | `You are not allowed to perform this action` |
+| Not found                         | `404`  | `Employee not found`                         |
+| Duplicate / conflicting state     | `409`  | `An employee with this email already exists` |
+| Too many requests                 | `429`  | `Too many requests, please try again later`  |
+| Unexpected server error           | `500`  | `Internal server error`                      |
 
 Deletes return `200` with `data: null` instead of `204`, because a `204` response cannot have a body and would break the consistent structure.
 
@@ -1973,27 +2367,27 @@ When the server is stopped during a deploy, finish in-flight requests and close 
 
 ```ts
 // src/server.ts
-import { app } from './app.js';
-import { prisma } from './db/client.js';
-import { config } from './config/index.js';
-import { logger } from './common/utils/logger.js';
+import { app } from "./app.js";
+import { prisma } from "./db/client.js";
+import { config } from "./config/index.js";
+import { logger } from "./common/utils/logger.js";
 
 const server = app.listen(config.PORT, () => {
-  logger.info({ port: config.PORT }, 'Server started');
+  logger.info({ port: config.PORT }, "Server started");
 });
 
 const shutdown = (signal: NodeJS.Signals): void => {
-  logger.info({ signal }, 'Shutting down');
+  logger.info({ signal }, "Shutting down");
 
   server.close(() => {
     void prisma.$disconnect().finally(() => process.exit(0));
   });
 
-  setTimeout(() => process.exit(1), 10_000).unref();   // force exit if stuck
+  setTimeout(() => process.exit(1), 10_000).unref(); // force exit if stuck
 };
 
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 ```
 
 Apply the same pattern in `worker.ts`: on `SIGTERM`, call `worker.close()` so running jobs finish before the process exits.
@@ -2003,7 +2397,7 @@ Apply the same pattern in `worker.ts`: on `SIGTERM`, call `worker.close()` so ru
 ❌ Bad
 
 ```ts
-const sessions: Record<string, AuthUser> = {};   // lost on restart, not shared between instances
+const sessions: Record<string, AuthUser> = {}; // lost on restart, not shared between instances
 const otpStore = new Map<string, string>();
 ```
 
@@ -2023,7 +2417,7 @@ Expose `GET /health` that returns `200` (and optionally checks the database) for
 
 ```ts
 await prisma.employeeDocument.create({
-  data: { employeeId, fileData: req.file.buffer },   // BYTEA / BLOB column
+  data: { employeeId, fileData: req.file.buffer }, // BYTEA / BLOB column
 });
 ```
 
@@ -2032,7 +2426,7 @@ Why it hurts: the database grows huge, backups and queries slow down, every read
 ❌ Also bad — files saved on the server's local disk:
 
 ```ts
-multer({ dest: 'uploads/' });
+multer({ dest: "uploads/" });
 ```
 
 We run multiple instances (Section 4.15), and containers lose their disk on every deploy. A file uploaded to one instance is missing on the others.
@@ -2056,13 +2450,13 @@ Client ──multipart/form-data──► Multer (memory, with limits)
 ❌ Bad
 
 ```ts
-fileUrl: 'https://my-bucket.s3.ap-south-1.amazonaws.com/payslip.pdf'
+fileUrl: "https://my-bucket.s3.ap-south-1.amazonaws.com/payslip.pdf";
 ```
 
 ✅ Good
 
 ```ts
-storageKey: 'organizations/1/employees/42/documents/3f9c2a7e-6b1d-4c8e-9a0f-2d5b7e1c4a90.pdf'
+storageKey: "organizations/1/employees/42/documents/3f9c2a7e-6b1d-4c8e-9a0f-2d5b7e1c4a90.pdf";
 ```
 
 Why: URLs change if the bucket, region, or CDN changes, and **private files** (payslips, ID proofs, contracts) must be shared through **short-lived signed URLs**, never a permanent link.
@@ -2097,11 +2491,11 @@ npm install --save-dev @types/multer
 
 ```ts
 // src/common/middlewares/upload.ts
-import type { RequestHandler } from 'express';
-import multer from 'multer';
-import { ValidationError } from '../errors/app-error.js';
+import type { RequestHandler } from "express";
+import multer from "multer";
+import { ValidationError } from "../errors/app-error.js";
 
-const DEFAULT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;   // 5 MB
+const DEFAULT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 interface UploadOptions {
   fieldName: string;
@@ -2119,7 +2513,11 @@ export const uploadSingle = ({
     limits: { fileSize: maxSizeBytes, files: 1 },
     fileFilter: (_req, file, callback) => {
       if (!allowedMimeTypes.includes(file.mimetype)) {
-        return callback(new ValidationError([{ field: fieldName, message: 'File type is not allowed' }]));
+        return callback(
+          new ValidationError([
+            { field: fieldName, message: "File type is not allowed" },
+          ]),
+        );
       }
 
       callback(null, true);
@@ -2147,25 +2545,51 @@ export interface UploadedFile {
 
 ```ts
 // src/common/storage/storage.service.ts
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { config } from '../../config/index.js';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { config } from "../../config/index.js";
 
-const s3 = new S3Client({ region: config.STORAGE_REGION });   // credentials come from the IAM role / environment
+const s3 = new S3Client({ region: config.STORAGE_REGION }); // credentials come from the IAM role / environment
 
 export const SIGNED_URL_EXPIRY_SECONDS = 15 * 60;
 
-export const uploadFile = async ({ key, body, contentType }: { key: string; body: Buffer; contentType: string }): Promise<void> => {
-  await s3.send(new PutObjectCommand({ Bucket: config.STORAGE_BUCKET, Key: key, Body: body, ContentType: contentType }));
+export const uploadFile = async ({
+  key,
+  body,
+  contentType,
+}: {
+  key: string;
+  body: Buffer;
+  contentType: string;
+}): Promise<void> => {
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: config.STORAGE_BUCKET,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    }),
+  );
 };
 
 export const getDownloadUrl = (key: string): Promise<string> =>
-  getSignedUrl(s3, new GetObjectCommand({ Bucket: config.STORAGE_BUCKET, Key: key }), {
-    expiresIn: SIGNED_URL_EXPIRY_SECONDS,
-  });
+  getSignedUrl(
+    s3,
+    new GetObjectCommand({ Bucket: config.STORAGE_BUCKET, Key: key }),
+    {
+      expiresIn: SIGNED_URL_EXPIRY_SECONDS,
+    },
+  );
 
 export const deleteFile = async (key: string): Promise<void> => {
-  await s3.send(new DeleteObjectCommand({ Bucket: config.STORAGE_BUCKET, Key: key }));
+  await s3.send(
+    new DeleteObjectCommand({ Bucket: config.STORAGE_BUCKET, Key: key }),
+  );
 };
 ```
 
@@ -2173,30 +2597,34 @@ export const deleteFile = async (key: string): Promise<void> => {
 
 ```ts
 // src/modules/employee-document/employee-document.constants.ts
-export const ALLOWED_DOCUMENT_TYPES: readonly string[] = ['application/pdf', 'image/png', 'image/jpeg'];
+export const ALLOWED_DOCUMENT_TYPES: readonly string[] = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+];
 ```
 
 ```ts
 // src/modules/employee-document/employee-document.routes.ts
-import { Router } from 'express';
-import { authenticate } from '../../common/middlewares/authenticate.js';
-import { authorize } from '../../common/middlewares/authorize.js';
-import { uploadSingle } from '../../common/middlewares/upload.js';
-import * as employeeDocumentController from './employee-document.controller.js';
-import { ALLOWED_DOCUMENT_TYPES } from './employee-document.constants.js';
+import { Router } from "express";
+import { authenticate } from "../../common/middlewares/authenticate.js";
+import { authorize } from "../../common/middlewares/authorize.js";
+import { uploadSingle } from "../../common/middlewares/upload.js";
+import * as employeeDocumentController from "./employee-document.controller.js";
+import { ALLOWED_DOCUMENT_TYPES } from "./employee-document.constants.js";
 
-const router = Router({ mergeParams: true });   // mounted at /api/v1/employees/:employeeId/documents
+const router = Router({ mergeParams: true }); // mounted at /api/v1/employees/:employeeId/documents
 
 router.use(authenticate);
 
 router.post(
-  '/',
-  authorize('admin', 'hr_manager'),
-  uploadSingle({ fieldName: 'file', allowedMimeTypes: ALLOWED_DOCUMENT_TYPES }),
+  "/",
+  authorize("admin", "hr_manager"),
+  uploadSingle({ fieldName: "file", allowedMimeTypes: ALLOWED_DOCUMENT_TYPES }),
   employeeDocumentController.upload,
 );
 
-router.get('/:documentId/download-url', employeeDocumentController.downloadUrl);
+router.get("/:documentId/download-url", employeeDocumentController.downloadUrl);
 
 export default router;
 ```
@@ -2205,18 +2633,21 @@ The controller converts Multer's file into our own `UploadedFile` type, so the *
 
 ```ts
 // src/modules/employee-document/employee-document.controller.ts
-import type { Request, Response } from 'express';
-import { ValidationError } from '../../common/errors/app-error.js';
-import { sendSuccess } from '../../common/utils/response.js';
-import * as employeeDocumentService from './employee-document.service.js';
-import { toEmployeeDocumentResponse } from './employee-document.serializer.js';
-import { documentParamsSchema, employeeParamsSchema } from './employee-document.validator.js';
+import type { Request, Response } from "express";
+import { ValidationError } from "../../common/errors/app-error.js";
+import { sendSuccess } from "../../common/utils/response.js";
+import * as employeeDocumentService from "./employee-document.service.js";
+import { toEmployeeDocumentResponse } from "./employee-document.serializer.js";
+import {
+  documentParamsSchema,
+  employeeParamsSchema,
+} from "./employee-document.validator.js";
 
 export const upload = async (req: Request, res: Response): Promise<void> => {
   const { employeeId } = employeeParamsSchema.parse(req.params);
 
   if (!req.file) {
-    throw new ValidationError([{ field: 'file', message: 'File is required' }]);
+    throw new ValidationError([{ field: "file", message: "File is required" }]);
   }
 
   const document = await employeeDocumentService.uploadDocument(
@@ -2232,32 +2663,44 @@ export const upload = async (req: Request, res: Response): Promise<void> => {
 
   sendSuccess(res, {
     statusCode: 201,
-    message: 'Document uploaded successfully',
+    message: "Document uploaded successfully",
     data: toEmployeeDocumentResponse(document),
   });
 };
 
-export const downloadUrl = async (req: Request, res: Response): Promise<void> => {
+export const downloadUrl = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const { documentId } = documentParamsSchema.parse(req.params);
 
-  const result = await employeeDocumentService.getDownloadUrl(documentId, req.user);
+  const result = await employeeDocumentService.getDownloadUrl(
+    documentId,
+    req.user,
+  );
 
-  sendSuccess(res, { message: 'Download URL generated successfully', data: result });
+  sendSuccess(res, {
+    message: "Download URL generated successfully",
+    data: result,
+  });
 };
 ```
 
 ```ts
 // src/modules/employee-document/employee-document.service.ts
-import { randomUUID } from 'node:crypto';
-import type { EmployeeDocument } from '@prisma/client';
-import { fileTypeFromBuffer } from 'file-type';
-import { NotFoundError, ValidationError } from '../../common/errors/app-error.js';
-import * as storageService from '../../common/storage/storage.service.js';
-import type { UploadedFile } from '../../common/storage/storage.types.js';
-import type { AuthUser } from '../auth/index.js';
-import { employeeService } from '../employee/index.js';
-import * as employeeDocumentRepository from './employee-document.repository.js';
-import { ALLOWED_DOCUMENT_TYPES } from './employee-document.constants.js';
+import { randomUUID } from "node:crypto";
+import type { EmployeeDocument } from "@prisma/client";
+import { fileTypeFromBuffer } from "file-type";
+import {
+  NotFoundError,
+  ValidationError,
+} from "../../common/errors/app-error.js";
+import * as storageService from "../../common/storage/storage.service.js";
+import type { UploadedFile } from "../../common/storage/storage.types.js";
+import type { AuthUser } from "../auth/index.js";
+import { employeeService } from "../employee/index.js";
+import * as employeeDocumentRepository from "./employee-document.repository.js";
+import { ALLOWED_DOCUMENT_TYPES } from "./employee-document.constants.js";
 
 export const uploadDocument = async (
   employeeId: number,
@@ -2271,12 +2714,18 @@ export const uploadDocument = async (
   const detectedType = await fileTypeFromBuffer(file.buffer);
 
   if (!detectedType || !ALLOWED_DOCUMENT_TYPES.includes(detectedType.mime)) {
-    throw new ValidationError([{ field: 'file', message: 'File content does not match an allowed type' }]);
+    throw new ValidationError([
+      { field: "file", message: "File content does not match an allowed type" },
+    ]);
   }
 
   const storageKey = `organizations/${currentUser.organizationId}/employees/${employeeId}/documents/${randomUUID()}.${detectedType.ext}`;
 
-  await storageService.uploadFile({ key: storageKey, body: file.buffer, contentType: detectedType.mime });
+  await storageService.uploadFile({
+    key: storageKey,
+    body: file.buffer,
+    contentType: detectedType.mime,
+  });
 
   try {
     return await employeeDocumentRepository.create({
@@ -2300,10 +2749,13 @@ export const getDownloadUrl = async (
   documentId: number,
   currentUser: AuthUser,
 ): Promise<{ url: string; expiresInSeconds: number }> => {
-  const document = await employeeDocumentRepository.findById(documentId, currentUser.organizationId);
+  const document = await employeeDocumentRepository.findById(
+    documentId,
+    currentUser.organizationId,
+  );
 
   if (!document) {
-    throw new NotFoundError('Document not found');
+    throw new NotFoundError("Document not found");
   }
 
   return {
@@ -2351,54 +2803,269 @@ For large files (videos, big imports, anything over about **10 MB**), don't rout
 
 This keeps large files off our servers' memory and bandwidth, so Node's event loop stays free (Section 4.7).
 
+---
+
+## 4.17 API Documentation (Swagger / OpenAPI)
+
+**MUST:** Every endpoint is documented in **OpenAPI** and browsable in **Swagger UI**. The frontend team, QA, and new developers use it to see every route, its input, and every response it can return.
+
+### Generate the Docs From the Code — Never Write Them by Hand
+
+❌ Bad — a hand-written `swagger.yaml` or JSDoc comments that nobody updates:
+
+```ts
+/**
+ * @openapi
+ * /employees:
+ *   post:
+ *     requestBody: { name: string, email: string }   ← already out of date
+ */
+```
+
+Where does it go instead? Each module registers its endpoints in its own **`<name>.docs.ts`** file, **reusing the Zod schemas** from `<name>.validator.ts` and `<name>.types.ts`. If a validator changes, the docs change with it.
+
+```bash
+npm install swagger-ui-express @asteasolutions/zod-to-openapi
+npm install --save-dev @types/swagger-ui-express
+```
+
+> Check that your `@asteasolutions/zod-to-openapi` version supports your Zod major version.
+
+### Setup
+
+```ts
+// src/docs/openapi.ts
+import {
+  extendZodWithOpenApi,
+  OpenAPIRegistry,
+  OpenApiGeneratorV3,
+} from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+
+extendZodWithOpenApi(z); // enables .openapi() — runs before any *.docs.ts file, because they import this file
+
+export const registry = new OpenAPIRegistry();
+
+export const bearerAuth = registry.registerComponent(
+  "securitySchemes",
+  "bearerAuth",
+  {
+    type: "http",
+    scheme: "bearer",
+    bearerFormat: "JWT",
+  },
+);
+
+export const generateOpenApiDocument = (): ReturnType<
+  OpenApiGeneratorV3["generateDocument"]
+> =>
+  new OpenApiGeneratorV3(registry.definitions).generateDocument({
+    openapi: "3.0.0",
+    info: { title: "Interloid HRMS API", version: "1.0.0" },
+    servers: [{ url: "/api/v1" }],
+  });
+```
+
+```ts
+// src/docs/schemas.ts — the response envelope from Section 4.14, described for the docs
+import { z } from "zod";
+
+const fieldErrorSchema = z.object({ field: z.string(), message: z.string() });
+
+export const errorResponseSchema = z.object({
+  success: z.literal(false),
+  statusCode: z.number().int(),
+  message: z.string(),
+  errors: z.array(fieldErrorSchema).optional(),
+});
+
+const paginationMetaSchema = z.object({
+  page: z.number().int(),
+  limit: z.number().int(),
+  total: z.number().int(),
+  totalPages: z.number().int(),
+});
+
+export const successResponseSchema = <T extends z.ZodType>(data: T) =>
+  z.object({
+    success: z.literal(true),
+    statusCode: z.number().int(),
+    message: z.string(),
+    data,
+  });
+
+export const paginatedResponseSchema = <T extends z.ZodType>(item: T) =>
+  successResponseSchema(z.array(item)).extend({ meta: paginationMetaSchema });
+
+export const jsonResponse = (description: string, schema: z.ZodType) => ({
+  description,
+  content: { "application/json": { schema } },
+});
+```
+
+### Documenting a Module
+
+```ts
+// src/modules/employee/employee.docs.ts
+import { bearerAuth, registry } from "../../docs/openapi.js";
+import {
+  errorResponseSchema,
+  jsonResponse,
+  paginatedResponseSchema,
+  successResponseSchema,
+} from "../../docs/schemas.js";
+import { paginationSchema } from "../../common/validators/pagination.validator.js";
+import { idParamSchema } from "../../common/validators/params.validator.js";
+import { employeeResponseSchema } from "./employee.types.js";
+import { createEmployeeSchema } from "./employee.validator.js";
+
+const security = [{ [bearerAuth.name]: [] }];
+
+registry.registerPath({
+  method: "post",
+  path: "/employees",
+  tags: ["Employees"],
+  summary: "Create an employee",
+  description: "Roles: admin, hr_manager. Queues a welcome email.",
+  security,
+  request: {
+    body: { content: { "application/json": { schema: createEmployeeSchema } } },
+  },
+  responses: {
+    201: jsonResponse(
+      "Employee created successfully",
+      successResponseSchema(employeeResponseSchema),
+    ),
+    400: jsonResponse("Validation failed", errorResponseSchema),
+    401: jsonResponse("Authentication required", errorResponseSchema),
+    403: jsonResponse("Not allowed", errorResponseSchema),
+    409: jsonResponse(
+      "An employee with this email already exists",
+      errorResponseSchema,
+    ),
+    429: jsonResponse("Too many requests", errorResponseSchema),
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/employees",
+  tags: ["Employees"],
+  summary: "List active employees",
+  security,
+  request: { query: paginationSchema },
+  responses: {
+    200: jsonResponse(
+      "Employees fetched successfully",
+      paginatedResponseSchema(employeeResponseSchema),
+    ),
+    401: jsonResponse("Authentication required", errorResponseSchema),
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/employees/{id}",
+  tags: ["Employees"],
+  summary: "Get one employee",
+  security,
+  request: { params: idParamSchema },
+  responses: {
+    200: jsonResponse(
+      "Employee fetched successfully",
+      successResponseSchema(employeeResponseSchema),
+    ),
+    401: jsonResponse("Authentication required", errorResponseSchema),
+    404: jsonResponse("Employee not found", errorResponseSchema),
+  },
+});
+```
+
+```ts
+// src/modules/employee/index.ts — loading the module also registers its docs
+import "./employee.docs.js";
+
+export { default as employeeRoutes } from "./employee.routes.js";
+export * as employeeService from "./employee.service.js";
+export type { EmployeeResponse } from "./employee.types.js";
+```
+
+The docs are served at **`/docs`** (Swagger UI) and **`/docs/openapi.json`** (raw spec) — see the `app.ts` example in Section 4.13.
+
+### Documentation Rules
+
+- **MUST:** A PR that adds or changes an endpoint updates its `<name>.docs.ts` in the **same PR**.
+- **MUST:** Document the request (body, params, query), the success response, and **every error status** the endpoint can return (`400`, `401`, `403`, `404`, `409`, `429`).
+- **MUST:** Reuse the validator and response schemas — never redefine a request or response shape in a docs file.
+- **MUST:** Mark protected endpoints with `security`, and list the allowed roles in `description`.
+- **MUST:** Call `.openapi()` (for examples or descriptions) only inside `*.docs.ts` files, never in validators, so the app and its tests don't depend on the docs setup.
+- **MUST NOT:** Expose `/docs` in production unless it is protected by authentication.
+- **SHOULD:** The frontend generates a typed API client from `/docs/openapi.json` (e.g. with `openapi-typescript`), so frontend and backend types stay in sync.
+
 # 5. Anti-Patterns & Code Smells
 
 Each smell below links back to where the fix is explained.
 
-| ❌ Smell | Why it hurts | ✅ Fix — where it goes instead | Section |
-|---|---|---|---|
-| New `.js` files in `src/` | No type checking, bugs reach production | Write TypeScript | 3.1 |
-| `any` types | Turns off type checking | `unknown` + Zod / type checks | 3.1 |
-| `!` and `as` to silence errors | Hides real `null` / shape bugs | Check the value or validate it | 3.1 |
-| Hand-written types that copy a schema | Types drift out of sync | `z.infer`, Prisma types | 3.1 |
-| One feature spread across `controllers/`, `services/`, `repositories/` | Hard to find everything for a feature | One module folder per feature | 2.5 |
-| Importing another module's repository or internal file | Skips its business rules, creates tight coupling | Use the other module's service via its `index.ts` | 2.5 |
-| Two modules importing each other | Circular dependency, fragile startup | Move logic to the owning module, or use a job | 2.5 |
-| Business code inside `common/` | `common/` becomes a dumping ground | The module that owns that business concept | 2.5, 3.12 |
-| Business logic in a route file | Untestable, duplicated | The module's service | 4.1, 4.4 |
-| `prisma.*` calls in controllers | Queries scattered, tenant filters forgotten | The module's repository | 4.5 |
-| `res.status(...)` inside services | Service tied to HTTP, can't reuse in workers | Throw `AppError`; error middleware responds | 4.8 |
-| `try/catch` in every controller | Inconsistent errors, boilerplate | Central error middleware | 4.8 |
-| Empty `catch {}` | Bugs disappear silently | Handle, convert, or rethrow | 4.8 |
-| Hand-built `res.json({...})` bodies | Every API returns a different shape | `sendSuccess` + error middleware | 4.14 |
-| `res.json(user)` | Leaks password hashes and internal fields | The module's serializer | 4.14 |
-| `process.env.X` everywhere | Missing vars fail late, wrong types | Validated config module | 4.11 |
-| `readFileSync` / `hashSync` in a handler | Blocks every user | Async APIs, queue + worker | 4.7 |
-| Sending email inside the request | Slow responses, lost emails on crash | The module's queue + worker | 4.10 |
-| Business logic inside a worker file | Untestable, duplicated | Worker calls the module's service | 4.10 |
-| Sequential `await` for independent calls | Slow endpoints | `Promise.all` | 4.6 |
-| Missing `await` | Unhandled rejections | `await`, or queue it | 4.6 |
-| Query inside a loop | N+1 queries | `include` / batch query | 4.12 |
-| Unbounded `findMany()` | Memory blow-ups, slow APIs | Pagination with max limit | 4.12 |
-| Money as float | Rounding errors in payroll | Integer paise/cents or Decimal | 4.12 |
-| Trusting `req.body.organizationId` | Cross-tenant data leaks | `req.user.organizationId` | 4.13 |
-| In-memory sessions / caches | Broken with multiple instances | Redis / database | 4.15 |
-| File bytes stored in the database | Huge DB, slow backups and queries | Cloud storage + metadata row | 4.16 |
-| Files saved on the server's local disk | Lost on deploy, missing on other instances | Cloud storage | 4.16 |
-| Full public URL saved in the DB | Breaks on bucket/CDN change, can't expire | Store the key, generate signed URLs | 4.16 |
-| Original filename used as the storage key | Path traversal, collisions, leaks data | `randomUUID()` key | 4.16 |
-| Multer without `limits` | One request can exhaust memory | Shared `uploadSingle` middleware | 4.16 |
+| ❌ Smell                                                               | Why it hurts                                     | ✅ Fix — where it goes instead                    | Section   |
+| ---------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- | --------- |
+| New `.js` files in `src/`                                              | No type checking, bugs reach production          | Write TypeScript                                  | 3.1       |
+| `any` types                                                            | Turns off type checking                          | `unknown` + Zod / type checks                     | 3.1       |
+| `!` and `as` to silence errors                                         | Hides real `null` / shape bugs                   | Check the value or validate it                    | 3.1       |
+| Hand-written types that copy a schema                                  | Types drift out of sync                          | `z.infer`, Prisma types                           | 3.1       |
+| One feature spread across `controllers/`, `services/`, `repositories/` | Hard to find everything for a feature            | One module folder per feature                     | 2.5       |
+| Importing another module's repository or internal file                 | Skips its business rules, creates tight coupling | Use the other module's service via its `index.ts` | 2.5       |
+| Two modules importing each other                                       | Circular dependency, fragile startup             | Move logic to the owning module, or use a job     | 2.5       |
+| Business code inside `common/`                                         | `common/` becomes a dumping ground               | The module that owns that business concept        | 2.5, 3.12 |
+| Business logic in a route file                                         | Untestable, duplicated                           | The module's service                              | 4.1, 4.4  |
+| `prisma.*` calls in controllers                                        | Queries scattered, tenant filters forgotten      | The module's repository                           | 4.5       |
+| `res.status(...)` inside services                                      | Service tied to HTTP, can't reuse in workers     | Throw `AppError`; error middleware responds       | 4.8       |
+| `try/catch` in every controller                                        | Inconsistent errors, boilerplate                 | Central error middleware                          | 4.8       |
+| Empty `catch {}`                                                       | Bugs disappear silently                          | Handle, convert, or rethrow                       | 4.8       |
+| Hand-built `res.json({...})` bodies                                    | Every API returns a different shape              | `sendSuccess` + error middleware                  | 4.14      |
+| `res.json(user)`                                                       | Leaks password hashes and internal fields        | The module's serializer                           | 4.14      |
+| `process.env.X` everywhere                                             | Missing vars fail late, wrong types              | Validated config module                           | 4.11      |
+| `readFileSync` / `hashSync` in a handler                               | Blocks every user                                | Async APIs, queue + worker                        | 4.7       |
+| Sending email inside the request                                       | Slow responses, lost emails on crash             | The module's queue + worker                       | 4.10      |
+| Business logic inside a worker file                                    | Untestable, duplicated                           | Worker calls the module's service                 | 4.10      |
+| Sequential `await` for independent calls                               | Slow endpoints                                   | `Promise.all`                                     | 4.6       |
+| Missing `await`                                                        | Unhandled rejections                             | `await`, or queue it                              | 4.6       |
+| Query inside a loop                                                    | N+1 queries                                      | `include` / batch query                           | 4.12      |
+| Unbounded `findMany()`                                                 | Memory blow-ups, slow APIs                       | Pagination with max limit                         | 4.12      |
+| Money as float                                                         | Rounding errors in payroll                       | Integer paise/cents or Decimal                    | 4.12      |
+| Trusting `req.body.organizationId`                                     | Cross-tenant data leaks                          | `req.user.organizationId`                         | 4.13      |
+| In-memory sessions / caches                                            | Broken with multiple instances                   | Redis / database                                  | 4.15      |
+| File bytes stored in the database                                      | Huge DB, slow backups and queries                | Cloud storage + metadata row                      | 4.16      |
+| Files saved on the server's local disk                                 | Lost on deploy, missing on other instances       | Cloud storage                                     | 4.16      |
+| Full public URL saved in the DB                                        | Breaks on bucket/CDN change, can't expire        | Store the key, generate signed URLs               | 4.16      |
+| Original filename used as the storage key                              | Path traversal, collisions, leaks data           | `randomUUID()` key                                | 4.16      |
+| Multer without `limits`                                                | One request can exhaust memory                   | Shared `uploadSingle` middleware                  | 4.16      |
+| Rate limiter's default plain-text reply                                | Breaks the response structure                    | `createRateLimiter` → `TooManyRequestsError`      | 4.8       |
+| In-memory rate-limit store with many instances                         | Real limit multiplies by instance count          | Redis store                                       | 4.8       |
+| `jwt.verify` without `algorithms`                                      | Algorithm confusion → forged tokens              | Pin `algorithms`, `issuer`, `audience`            | 4.13      |
+| Sharing the HS256 secret with another service                          | That service can mint tokens                     | RS256 + public key                                | 4.13      |
+| Long-lived access tokens                                               | Stolen token works for days                      | 15-minute access + revocable refresh token        | 4.13      |
+| JWT for password-reset links                                           | Can't be single-use                              | Opaque single-use token, stored hashed            | 4.13      |
+| Tokens in `localStorage`                                               | Stolen by any XSS bug                            | Memory + `httpOnly` cookie                        | 4.13      |
+| Sensitive data in the JWT payload                                      | Anyone can decode it                             | Only `sub`, organization, role                    | 4.13      |
+| Hand-written Swagger / JSDoc docs                                      | Out of date within weeks                         | `<name>.docs.ts` reusing Zod schemas              | 4.17      |
+| Mixing `.test.ts` and `.spec.ts` in one repo                           | Confusing, easy to miss in configs               | One style per repository                          | 7.2       |
+| Load testing production                                                | Real users get slow or failed requests           | Staging with production-like data                 | 7.7       |
 
 Example before → after for the most common smell:
 
 ❌ Before
 
 ```ts
-router.post('/employees/:id/terminate', async (req: any, res: any) => {
-  const employee = await prisma.employee.findUnique({ where: { id: Number(req.params.id) } });
-  if (!employee) return res.status(404).send('not found');
-  await prisma.employee.update({ where: { id: employee.id }, data: { status: 'terminated' } });
-  await sendEmail(employee.email, 'You have been terminated');
+router.post("/employees/:id/terminate", async (req: any, res: any) => {
+  const employee = await prisma.employee.findUnique({
+    where: { id: Number(req.params.id) },
+  });
+  if (!employee) return res.status(404).send("not found");
+  await prisma.employee.update({
+    where: { id: employee.id },
+    data: { status: "terminated" },
+  });
+  await sendEmail(employee.email, "You have been terminated");
   res.json(employee);
 });
 ```
@@ -2407,7 +3074,12 @@ router.post('/employees/:id/terminate', async (req: any, res: any) => {
 
 ```ts
 // src/modules/employee/employee.routes.ts — wiring only
-router.post('/:id/terminate', authorize('hr_manager'), validate(terminateEmployeeSchema), employeeController.terminate);
+router.post(
+  "/:id/terminate",
+  authorize("hr_manager"),
+  validate(terminateEmployeeSchema),
+  employeeController.terminate,
+);
 
 // src/modules/employee/employee.controller.ts — HTTP only
 export const terminate = async (
@@ -2416,9 +3088,16 @@ export const terminate = async (
 ): Promise<void> => {
   const { id } = idParamSchema.parse(req.params);
 
-  const employee = await employeeService.terminateEmployee(id, req.body, req.user);
+  const employee = await employeeService.terminateEmployee(
+    id,
+    req.body,
+    req.user,
+  );
 
-  sendSuccess(res, { message: 'Employee terminated successfully', data: toEmployeeResponse(employee) });
+  sendSuccess(res, {
+    message: "Employee terminated successfully",
+    data: toEmployeeResponse(employee),
+  });
 };
 
 // src/modules/employee/employee.service.ts — the business rule
@@ -2430,7 +3109,7 @@ export const terminateEmployee = async (
   const employee = await getEmployee(id, currentUser);
 
   if (employee.status === EMPLOYEE_STATUS.TERMINATED) {
-    throw new ConflictError('Employee is already terminated');
+    throw new ConflictError("Employee is already terminated");
   }
 
   const updated = await employeeRepository.update(id, {
@@ -2439,7 +3118,7 @@ export const terminateEmployee = async (
     terminationReason: reason,
   });
 
-  await terminationNoticeQueue.add('send', { employeeId: id });
+  await terminationNoticeQueue.add("send", { employeeId: id });
 
   return updated;
 };
@@ -2484,7 +3163,7 @@ npm install --save-dev typescript tsx @types/node @types/express
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["**/*.test.ts"]
+  "exclude": ["**/*.test.ts", "**/*.spec.ts"]
 }
 ```
 
@@ -2497,46 +3176,57 @@ npm install --save-dev typescript tsx @types/node @types/express
 Catches bugs and enforces code rules, using type information.
 
 ```bash
-npm install --save-dev eslint @eslint/js typescript-eslint eslint-config-prettier eslint-plugin-import eslint-import-resolver-typescript
+npm install --save-dev eslint @eslint/js typescript-eslint eslint-config-prettier eslint-plugin-import eslint-import-resolver-typescript @types/k6
 ```
 
 ```js
 // eslint.config.js
-import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
-import prettier from 'eslint-config-prettier';
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import importPlugin from "eslint-plugin-import";
+import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage'] },
+  { ignores: ["dist", "coverage"] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   prettier,
   {
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     plugins: { import: importPlugin },
-    settings: { 'import/resolver': { typescript: true } },
+    settings: { "import/resolver": { typescript: true } },
     rules: {
-      'no-console': 'error',
-      'no-var': 'error',
-      'prefer-const': 'error',
-      eqeqeq: ['error', 'always'],
-      '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/explicit-module-boundary-types': 'error',
-      '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      'import/no-cycle': 'error',
-      'no-restricted-imports': [
-        'error',
+      "no-console": "error",
+      "no-var": "error",
+      "prefer-const": "error",
+      eqeqeq: ["error", "always"],
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
+      "import/no-cycle": "error",
+      "no-restricted-imports": [
+        "error",
         {
           patterns: [
             {
-              group: ['../*/*.repository.js', '../*/*.controller.js', '../*/*.routes.js'],
-              message: 'Import other modules only through their index.ts (see Section 2.5).',
+              group: [
+                "../*/*.repository.js",
+                "../*/*.controller.js",
+                "../*/*.routes.js",
+              ],
+              message:
+                "Import other modules only through their index.ts (see Section 2.5).",
             },
           ],
         },
@@ -2544,12 +3234,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/config/index.ts'],
-    rules: { 'no-console': 'off' },
+    files: ["**/*.{test,spec}.ts", "tests/**/*.ts"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
   {
-    files: ['**/*.test.ts', 'tests/**/*.ts'],
-    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+    files: ["src/docs/**/*.ts", "**/*.docs.ts"],
+    rules: { "@typescript-eslint/explicit-module-boundary-types": "off" }, // Zod schema builders have very long inferred types
   },
 );
 ```
@@ -2592,7 +3282,12 @@ Enable **format on save** in your editor.
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:perf": "k6 run tests/performance/list-employees.k6.ts"
   }
 }
 ```
@@ -2630,13 +3325,85 @@ npm run build
 npm run audit
 ```
 
-Merging is blocked when CI fails.
+**On merge to `main` and before every release**, CI also runs the E2E tests against the full stack (Section 7.6):
+
+```bash
+docker compose -f docker-compose.e2e.yml up -d --build
+npm run test:e2e
+docker compose -f docker-compose.e2e.yml down -v
+```
+
+**Before every release, and on a weekly schedule**, CI runs the performance tests against **staging** (Section 7.7).
+
+Merging is blocked when the pull request checks fail.
 
 ---
 
 # 7. Testing
 
-## 7.1 What to Test
+## 7.1 Types of Tests
+
+We use four kinds of tests. Each catches a different kind of bug, and each has its own folder and tool.
+
+| Type | What it checks | Where it lives | Tools | When it runs |
+|---|---|---|---|---|
+| **Unit** | One service or function, with every dependency mocked | Next to the file, in `src/` | Vitest | Every PR |
+| **Integration** | One endpoint through the Express app, with a real test database and external services stubbed | `tests/integration/` | Vitest + Supertest | Every PR |
+| **End-to-end (E2E)** | A complete user journey against the **fully running system** (API + worker + database + Redis), with **no mocks** | `tests/e2e/` | Vitest + `fetch`, Docker Compose | Merge to `main`, before release |
+| **Performance** | Response times and error rates **under load** | `tests/performance/` | k6 | Before release, weekly, after changing a busy endpoint |
+
+```text
+            ▲  Few, slow, broad
+           ╱ ╲        Performance
+          ╱   ╲       E2E
+         ╱     ╲      Integration
+        ╱_______╲     Unit
+  Many, fast, focused
+```
+
+Write **many unit tests**, a good number of **integration tests**, and only a **few E2E tests** for the most important journeys.
+
+## 7.2 Test File Naming
+
+**MUST:** Unit and integration test files end in **`.test.ts`** or **`.spec.ts`**. Our tooling supports both, but each repository uses **one** style — follow what the existing files use, and don't mix them.
+
+| Test type | `.test` style | `.spec` style |
+|---|---|---|
+| Unit | `src/modules/employee/employee.service.test.ts` | `src/modules/employee/employee.service.spec.ts` |
+| Integration | `tests/integration/employees.test.ts` | `tests/integration/employees.spec.ts` |
+| E2E | `tests/e2e/employee-onboarding.e2e.test.ts` | `tests/e2e/employee-onboarding.e2e.spec.ts` |
+| Performance | `tests/performance/list-employees.k6.ts` | *(same)* |
+
+```ts
+// vitest.config.ts — unit + integration tests (npm test)
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    include: ['src/**/*.{test,spec}.ts', 'tests/integration/**/*.{test,spec}.ts'],
+    exclude: ['tests/e2e/**', 'tests/performance/**', 'node_modules/**', 'dist/**'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.{test,spec}.ts', 'src/**/*.docs.ts'],
+    },
+  },
+});
+```
+
+```ts
+// vitest.e2e.config.ts — E2E tests only (npm run test:e2e)
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    include: ['tests/e2e/**/*.e2e.{test,spec}.ts'],
+    testTimeout: 30_000,
+  },
+});
+```
+
+## 7.3 What to Test
 
 Test **behavior**, including failures — not just the happy path. For "create employee":
 
@@ -2647,19 +3414,20 @@ Test **behavior**, including failures — not just the happy path. For "create e
 ✅ Same email in a different organization is allowed
 ✅ Unauthenticated request is rejected (401)
 ✅ User without permission is rejected (403)
+✅ Too many requests are rejected (429)
 ✅ Welcome email job is queued
 ```
 
-## 7.2 Unit Tests — Services (Inside the Module)
+## 7.4 Unit Tests — Services (Inside the Module)
 
-Services contain the business rules, so they get the most tests. Unit tests live **next to the file they test**, inside the module (`employee.service.test.ts`). Mock the repository, queue, and other modules so the test is fast and focused.
+Services contain the business rules, so they get the most tests. Unit tests live **next to the file they test**. Mock the repository, queue, and other modules so the test is fast and focused.
 
 ```bash
 npm install --save-dev vitest @vitest/coverage-v8 supertest @types/supertest
 ```
 
 ```ts
-// src/modules/employee/employee.service.test.ts
+// src/modules/employee/employee.service.test.ts   (or employee.service.spec.ts)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError } from '../../common/errors/app-error.js';
 import type { AuthUser } from '../auth/index.js';
@@ -2713,14 +3481,12 @@ export const buildEmployee = (overrides: Partial<Employee> = {}): Employee => ({
 
 Factories give tests complete, correctly typed data without `as` casts. Because modules talk to each other only through `index.ts` (Section 2.5), mocking another module means mocking just one file.
 
-## 7.3 Integration Tests — API
+## 7.5 Integration Tests — API Endpoints
 
-Integration tests live in `tests/integration/` because they exercise the whole app across modules. Use **Supertest** against `app` (not `server`) — this is why Section 2.4 separates them. Run against a dedicated **test database**, reset between tests.
-
-Integration tests also check the **response structure** (Section 4.14).
+Integration tests send real HTTP requests to `app` with **Supertest** — this is why Section 2.4 separates `app.ts` from `server.ts`. They run against a dedicated **test database**, reset between tests, with external services (email, S3, payment) stubbed. They also check the **response structure** (Section 4.14).
 
 ```ts
-// tests/integration/employees.test.ts
+// tests/integration/employees.test.ts   (or employees.spec.ts)
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../src/app.js';
@@ -2759,16 +3525,147 @@ describe('POST /api/v1/employees', () => {
 });
 ```
 
-## 7.4 Rules
+## 7.6 End-to-End (E2E) Tests — Full User Journeys
 
-- **MUST:** Tests never call real external services. Stub HTTP with **nock** or **MSW** (or mock the client module).
+Integration tests check **one endpoint** with some parts stubbed. E2E tests check that **the whole system works together** — the API, the worker, the database, Redis, and the real login flow — exactly as a user would use it.
+
+| | Integration test | E2E test |
+|---|---|---|
+| Scope | One endpoint | A journey across several endpoints |
+| How it calls the API | Supertest, in the same process | Real HTTP to a running server |
+| Mocks | External services stubbed | **None** (local stand-ins like a mail catcher are fine) |
+| Auth | Test token helper | Real login |
+| Speed | Fast | Slow |
+
+The full stack is started with Docker Compose (`docker-compose.e2e.yml`: API, worker, Postgres, Redis, and a mail catcher such as Mailpit), seeded with a known HR user.
+
+```ts
+// tests/e2e/helpers/api.ts
+// The test harness reads its own env vars; application code still uses the config module (Section 4.11).
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
+
+interface ApiRequest {
+  method?: string;
+  body?: unknown;
+  token?: string;
+}
+
+export const callApi = async <T>(
+  path: string,
+  { method = 'GET', body, token }: ApiRequest = {},
+): Promise<{ status: number; body: T }> => {
+  const response = await fetch(`${BASE_URL}/api/v1${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  return { status: response.status, body: (await response.json()) as T };
+};
+```
+
+```ts
+// tests/e2e/employee-onboarding.e2e.test.ts
+import { describe, expect, it } from 'vitest';
+import type { SuccessResponse } from '../../src/common/types/api-response.js';
+import type { EmployeeResponse } from '../../src/modules/employee/index.js';
+import { callApi } from './helpers/api.js';
+
+describe('Employee onboarding journey', () => {
+  it('HR logs in, creates an employee, and finds them in the list', async () => {
+    const login = await callApi<SuccessResponse<{ accessToken: string }>>('/auth/login', {
+      method: 'POST',
+      body: { email: process.env.E2E_HR_EMAIL, password: process.env.E2E_HR_PASSWORD },
+    });
+
+    expect(login.status).toBe(200);
+
+    const token = login.body.data.accessToken;
+    const email = `e2e-${Date.now()}@example.com`;   // unique per run, so the test can be re-run
+
+    const created = await callApi<SuccessResponse<EmployeeResponse>>('/employees', {
+      method: 'POST',
+      token,
+      body: { name: 'E2E Employee', email, departmentId: 1, joiningDate: '2026-01-01' },
+    });
+
+    expect(created.status).toBe(201);
+
+    const fetched = await callApi<SuccessResponse<EmployeeResponse>>(`/employees/${created.body.data.id}`, { token });
+
+    expect(fetched.body).toMatchObject({ success: true, data: { email } });
+  });
+});
+```
+
+### E2E Rules
+
+- **MUST:** Cover only the **critical journeys** — login, employee onboarding, payroll run, document upload. Everything else belongs in unit and integration tests.
+- **MUST:** Use **unique data per run** (timestamps, UUIDs) so tests can run again without cleanup.
+- **MUST:** Never run E2E tests against production.
+- **SHOULD:** Check background effects (like the welcome email) by **polling** the mail catcher's API until the email arrives, with a timeout — never with a fixed `sleep`.
+
+## 7.7 Performance Tests — Behavior Under Load
+
+Performance tests answer: *"Does this endpoint stay fast and error-free when many users hit it at once?"* We use **k6**.
+
+```ts
+// tests/performance/list-employees.k6.ts
+import { check, sleep } from 'k6';
+import http from 'k6/http';
+import type { Options } from 'k6/options';
+
+export const options: Options = {
+  stages: [
+    { duration: '30s', target: 20 },   // ramp up to 20 virtual users
+    { duration: '1m', target: 50 },    // hold at 50 virtual users
+    { duration: '30s', target: 0 },    // ramp down
+  ],
+  thresholds: {
+    http_req_duration: ['p(95)<300'],   // 95% of requests faster than 300 ms
+    http_req_failed: ['rate<0.01'],     // fewer than 1% errors
+  },
+};
+
+const BASE_URL = __ENV.BASE_URL ?? 'http://localhost:3000';
+const TOKEN = __ENV.TOKEN ?? '';
+
+export default function (): void {
+  const response = http.get(`${BASE_URL}/api/v1/employees?page=1&limit=20`, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+
+  check(response, { 'status is 200': (r) => r.status === 200 });
+
+  sleep(1);
+}
+```
+
+```bash
+k6 run -e BASE_URL=https://staging.example.com -e TOKEN=<staging-token> tests/performance/list-employees.k6.ts
+```
+
+Recent k6 versions run TypeScript files directly; on older versions, use a `.js` file.
+
+### Performance Rules
+
+- **MUST NOT:** Run load tests against **production**. Use **staging** with production-like data volumes.
+- **MUST:** Every performance test has **thresholds** (response time and error rate). A test without thresholds can't fail, so it proves nothing.
+- **MUST:** Raise the rate limits on staging for the load-test user, or the test will only measure `429` responses. Test the rate limiter itself separately: a quick burst that **expects** `429`.
+- **SHOULD:** Load-test the busiest and heaviest endpoints first — login, employee list, payslip download, report generation.
+- **SHOULD:** When a threshold fails, find the cause (slow query, missing index, N+1 — Section 4.12) before adding caching or more servers.
+
+## 7.8 Rules for All Tests
+
+- **MUST:** Unit and integration tests never call real external services. Stub HTTP with **nock** or **MSW**, or mock the client module.
 - **MUST:** Tests are independent — no test relies on another test's data or order.
-- **SHOULD:** Follow the test pyramid — many fast unit tests, fewer integration tests, very few end-to-end tests.
+- **MUST:** Unit and integration tests pass in every PR; E2E tests pass before every release.
 - **SHOULD:** Test names describe behavior: `'rejects duplicate email'`, not `'test 3'`.
 - **SHOULD:** Use factories for test data instead of casting partial objects with `as`.
 - **AVOID:** Testing private implementation details. Test what a function returns or throws, so internals can be refactored safely.
-
----
 
 # 8. Code Review / PR Checklist
 
@@ -2808,6 +3705,8 @@ Before opening a pull request, verify:
 - [ ] Independent calls run with `Promise.all`; no missing `await`.
 - [ ] Errors are thrown as `AppError` subclasses; nothing is silently swallowed.
 - [ ] Error responses don't leak stack traces or internal messages.
+- [ ] Each failure throws the matching error class (`ConflictError`, `ForbiddenError`, `TooManyRequestsError`, …).
+- [ ] Rate limiters use `createRateLimiter`, so `429` responses follow the standard structure.
 
 ### API Responses (Section 4.14)
 
@@ -2833,6 +3732,10 @@ Before opening a pull request, verify:
 - [ ] No secrets in code; new env vars added to the config schema and `.env.example`.
 - [ ] No sensitive data in logs or API responses.
 - [ ] `npm audit` shows no high/critical issues.
+- [ ] `jwt.verify` pins `algorithms`, `issuer`, and `audience`.
+- [ ] The JWT algorithm matches the use case (HS256 for our API alone, RS256/ES256 when other services verify).
+- [ ] Access tokens expire in 15 minutes; refresh and reset tokens are opaque, hashed, and revocable.
+- [ ] The JWT payload contains no sensitive data.
 
 ### Jobs & Ops (Sections 4.10, 4.15)
 
@@ -2848,11 +3751,20 @@ Before opening a pull request, verify:
 - [ ] Storage keys are generated with `randomUUID()` and include the organization.
 - [ ] Private files are shared only through signed URLs after an authorization check.
 - [ ] Deleting a record also deletes its file from storage.
+  
+### API Documentation (Section 4.17)
+
+- [ ] New or changed endpoints are documented in the module's `<name>.docs.ts`.
+- [ ] Docs reuse the validator and response schemas.
+- [ ] Every possible error status is listed.
 
 ### Testing (Section 7)
 
-- [ ] New behavior has tests, including failure cases.
+- [ ] Test files follow the repository's style (`.test.ts` **or** `.spec.ts`, not both).
+- [ ] New behavior has unit tests, including failure cases.
 - [ ] Integration tests check the response structure.
+- [ ] Critical journeys changed by this PR are covered by an E2E test.
+- [ ] Busy endpoints changed by this PR have a performance test with thresholds.
 - [ ] Tests don't call real external services.
 - [ ] All tests pass locally and in CI.
 
@@ -2882,6 +3794,10 @@ Before opening a pull request, verify:
 19. Are failure cases tested?
 20. Do typecheck, lint, format, tests, build, and audit all pass?
 21. Are uploaded files stored in cloud storage, with only the key in the database? (Section 4.16)
+22. Does each failure throw the right error class, including 429 for limits? (Section 4.8)
+23. Is the JWT algorithm pinned, and is JWT the right tool for this token? (Section 4.13)
+24. Is the endpoint documented in Swagger with all its error responses? (Section 4.17)
+25. Do the tests cover unit, integration, and — for critical flows — E2E and performance? (Section 7)
 ```
 
 ---
