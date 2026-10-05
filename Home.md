@@ -22,7 +22,7 @@ The goal is not rules for their own sake. Every guide should **explain the flow,
 |---|---|---|
 | [Ruby Coding Standards](Ruby-Coding-Standards) | ✅ Ready | Aravindhan |
 | [Ruby on Rails Development Standards](Ruby_on_Rails_Development_Standards) | ✅ Ready | Aravindhan |
-| [Node.js Best Practices](Node-js-Best-Practices) | 📋 Planned | _Unassigned_ |
+| [Node.js Best Practices](Node-js-Best-Practices) | ✅ Ready  | Navaneethan |
 | [NestJS Best Practices](NestJS-Best-Practices) | 📋 Planned | _Unassigned_ |
 | [Python Coding Standards](Python-Coding-Standards) | 📋 Planned | _Unassigned_ |
 
